@@ -1,0 +1,3453 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#FDFAF5" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content="Hsabi" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="description" content="Hsabi — Track rbhk f 30 tanya. Bla Excel. Bla cahier." />
+<link rel="apple-touch-icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'><rect width='180' height='180' rx='40' fill='%23FDFAF5'/><text x='50%25' y='58%25' font-size='110' text-anchor='middle' dominant-baseline='middle'>💰</text></svg>" />
+<link rel="icon" href="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><text y='55' font-size='56'>💰</text></svg>" />
+<title>Hsabi — حسابي</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Noto+Kufi+Arabic:wght@400;700&display=swap" rel="stylesheet">
+
+<link rel="manifest" href="data:application/manifest+json;charset=utf-8,%7B%22name%22%3A%22Hsabi%22%2C%22short_name%22%3A%22Hsabi%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%23FDFAF5%22%2C%22theme_color%22%3A%22%23FDFAF5%22%7D" />
+
+<style>
+:root {
+  --bg: #FDFAF5;
+  --bg2: #F5F0E8;
+  --bg3: #EDE8DF;
+  --card: #FFFFFF;
+  --card2: #F9F5EE;
+  --border: #EDE8DF;
+  --border2: #E0D8CC;
+  --text: #1C1A17;
+  --text2: #7A7060;
+  --text3: #B0A898;
+  --gold: #C4973A;
+  --gold2: #E8B84B;
+  --gold-dark: #8B6820;
+  --gold-bg: rgba(196,151,58,0.1);
+  --green: #2D6A4F;
+  --green-bg: rgba(27,122,75,0.08);
+  --red: #C0392B;
+  --red-bg: rgba(192,57,43,0.08);
+  --purple: #6B3FA0;
+  --purple-bg: rgba(107,63,160,0.08);
+  --blue: #1A5C8A;
+  --radius: 14px;
+  --radius-lg: 20px;
+  --shadow: 0 2px 16px rgba(28,26,23,0.07);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+
+  /* Aliases kept so existing rules keep resolving */
+  --surface: var(--card);
+  --gold-light: var(--gold2);
+  --gold-tint: var(--gold-bg);
+  --gold-tint-strong: rgba(196, 151, 58, 0.18);
+  --income: #1B7A4B;
+  --income-tint: var(--green-bg);
+  --expense: var(--red);
+  --expense-tint: var(--red-bg);
+  --text-2: var(--text2);
+  --text-muted: var(--text3);
+  --border-soft: #F4EFE5;
+  --gold-grad: linear-gradient(135deg, #C4973A 0%, #E8B84B 100%);
+  --shadow-sm: 0 1px 2px rgba(28,26,23,0.04), 0 2px 6px rgba(28,26,23,0.03);
+  --shadow-md: var(--shadow);
+  --shadow-lg: 0 12px 40px rgba(28,26,23,0.12), 0 4px 12px rgba(28,26,23,0.06);
+  --spring: cubic-bezier(.34, 1.56, .64, 1);
+  --ease: cubic-bezier(.22, .61, .36, 1);
+  --font-display: "Playfair Display", Georgia, serif;
+  --font-ui: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-ar: "Noto Kufi Arabic", "Plus Jakarta Sans", sans-serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; }
+html { background: #EFE8D9; }
+body {
+  font-family: var(--font-ui);
+  color: var(--text);
+  background: var(--bg);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overscroll-behavior-y: contain;
+}
+button { font-family: inherit; border: 0; background: none; padding: 0; cursor: pointer; color: inherit; }
+input, textarea { font-family: inherit; color: inherit; }
+input:focus, button:focus, textarea:focus { outline: none; }
+input::placeholder { color: var(--text-muted); }
+
+.app {
+  max-width: 430px;
+  margin: 0 auto;
+  min-height: 100vh;
+  background: var(--bg);
+  position: relative;
+  padding-bottom: calc(96px + env(safe-area-inset-bottom));
+  overflow-x: hidden;
+}
+@media (min-width: 431px) {
+  body {
+    background: #EDE8DF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  .app {
+    border-radius: 32px;
+    box-shadow: 0 24px 80px rgba(28,26,23,0.18);
+    overflow: hidden;
+    height: 844px;
+    overflow-y: auto;
+  }
+}
+
+/* ========== HEADER ========== */
+.app-header {
+  padding: calc(24px + env(safe-area-inset-top)) 24px 8px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.greeting-wrap { min-width: 0; flex: 1; }
+.greeting-label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-muted); font-weight: 600; }
+.greeting { font-family: var(--font-display); font-size: 26px; font-weight: 600; color: var(--text); margin-top: 4px; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.greeting .wave { font-family: var(--font-ui); }
+.header-btn {
+  width: 44px; height: 44px;
+  border-radius: 14px;
+  background: var(--surface);
+  display: grid; place-items: center;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+  transition: transform .18s var(--ease);
+  flex-shrink: 0;
+}
+.header-btn:active { transform: scale(0.94); }
+.header-btn svg { width: 20px; height: 20px; stroke: var(--text-2); }
+
+/* ========== TABS CONTENT ========== */
+.tab-content { padding: 0 20px; animation: tabIn 220ms var(--ease) both; }
+@keyframes tabIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.tab-hidden { display: none !important; }
+
+/* ========== HERO PROFIT CARD ========== */
+.hero {
+  position: relative;
+  border-radius: 24px;
+  padding: 24px 22px 20px;
+  background: linear-gradient(135deg, #F5EDD8, #EDE0C4);
+  box-shadow: var(--shadow-md), inset 0 0 0 1px rgba(196, 151, 58, 0.14);
+  overflow: hidden;
+  margin-top: 14px;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.04;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cpolygon points='30,2 52,15 52,45 30,58 8,45 8,15' fill='none' stroke='%23C4973A' stroke-width='1.5'/%3E%3Cpolygon points='30,12 45,20 45,40 30,48 15,40 15,20' fill='none' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='30' y1='2' x2='30' y2='12' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='52' y1='15' x2='45' y2='20' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='52' y1='45' x2='45' y2='40' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='30' y1='58' x2='30' y2='48' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='8' y1='45' x2='15' y2='40' stroke='%23C4973A' stroke-width='1'/%3E%3Cline x1='8' y1='15' x2='15' y2='20' stroke='%23C4973A' stroke-width='1'/%3E%3C/svg%3E");
+  background-size: 60px 60px;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+}
+.hero > * { position: relative; z-index: 1; }
+.mini-stat { background: rgba(255, 255, 255, 0.6) !important; }
+.hero-label {
+  font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase;
+  color: var(--text-2); font-weight: 700;
+  display: flex; align-items: center; gap: 8px;
+  position: relative;
+}
+.hero-label .ar { font-family: var(--font-ar); font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--text-muted); font-weight: 500; }
+.hero-amount {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 54px;
+  line-height: 1.05;
+  background: var(--gold-grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  letter-spacing: -0.02em;
+  margin: 10px 0 4px;
+  position: relative;
+  display: flex; align-items: baseline; gap: 8px;
+}
+.hero-amount .currency {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  background: var(--gold-grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.hero-sub {
+  color: var(--text-2); font-size: 13.5px; margin-top: 2px;
+  font-weight: 500; position: relative;
+}
+.hero-stats {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 20px;
+  position: relative;
+}
+.mini-stat {
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(6px);
+  border-radius: 14px;
+  padding: 12px 14px;
+  border: 1px solid rgba(255, 255, 255, 0.8);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.9) inset;
+}
+.mini-stat-label {
+  font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase;
+  font-weight: 700; color: var(--text-2);
+  display: flex; align-items: center; gap: 6px;
+}
+.mini-stat-dot { width: 7px; height: 7px; border-radius: 50%; }
+.mini-stat-dot.in { background: var(--income); }
+.mini-stat-dot.ex { background: var(--expense); }
+.mini-stat-val {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 20px; margin-top: 4px; letter-spacing: -0.01em;
+}
+.mini-stat-val.in { color: var(--income); }
+.mini-stat-val.ex { color: var(--expense); }
+
+/* ========== GOAL BAR ========== */
+.goal {
+  margin-top: 20px;
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 16px 18px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+}
+.goal:active { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+.goal-head { display: flex; justify-content: space-between; align-items: center; }
+.goal-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.01em; }
+.goal-title .ar { font-family: var(--font-ar); font-size: 12px; color: var(--text-muted); margin-left: 6px; font-weight: 500; }
+.goal-pct { font-family: var(--font-display); font-weight: 600; font-size: 15px; color: var(--gold-dark); }
+.goal-track {
+  height: 8px; border-radius: 10px; background: var(--border);
+  margin-top: 10px; overflow: hidden; position: relative;
+}
+.goal-fill {
+  height: 100%; border-radius: 10px;
+  background: var(--gold-grad);
+  width: 0%;
+  transition: width 600ms cubic-bezier(.22, .8, .36, 1);
+  box-shadow: 0 0 8px rgba(196, 151, 58, 0.3);
+}
+.goal-sub { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-2); font-weight: 500; }
+.goal-sub b { color: var(--text); font-weight: 700; }
+
+/* ========== QUICK ADD ========== */
+.quick-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-top: 16px;
+}
+.quick-card {
+  border-radius: 18px;
+  padding: 16px 14px;
+  text-align: left;
+  transition: transform .18s var(--ease), box-shadow .18s var(--ease);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid transparent;
+  position: relative; overflow: hidden;
+}
+.quick-card:active { transform: translateY(-3px) scale(0.99); box-shadow: var(--shadow-md); }
+.quick-card.in { background: linear-gradient(140deg, #F3FBF5 0%, #E7F5EB 100%); border-color: rgba(27, 122, 75, 0.14); }
+.quick-card.ex { background: linear-gradient(140deg, #FDF4F2 0%, #F9E6E2 100%); border-color: rgba(192, 57, 43, 0.14); }
+.quick-emoji {
+  width: 40px; height: 40px; border-radius: 12px;
+  display: grid; place-items: center; font-size: 22px;
+  background: rgba(255,255,255,0.6);
+}
+.quick-title { font-size: 15px; font-weight: 700; margin-top: 12px; }
+.quick-sub { font-size: 12px; color: var(--text-2); margin-top: 2px; font-weight: 500; }
+.quick-card.in .quick-title { color: var(--income); }
+.quick-card.ex .quick-title { color: var(--expense); }
+
+/* ========== SECTION ========== */
+.section-head {
+  display: flex; align-items: baseline; justify-content: space-between;
+  margin: 24px 4px 12px;
+}
+.section-title { font-family: var(--font-display); font-size: 20px; font-weight: 600; color: var(--text); }
+.section-title .ar { font-family: var(--font-ar); font-size: 13px; color: var(--text-muted); margin-left: 8px; font-weight: 500; }
+.section-link { font-size: 12.5px; font-weight: 600; color: var(--gold-dark); }
+
+/* ========== TRANSACTION LIST ========== */
+.tx-list { display: flex; flex-direction: column; gap: 8px; }
+.tx-row {
+  position: relative; overflow: hidden;
+  border-radius: 14px;
+  background: var(--surface);
+}
+.tx-row .delete-bg {
+  position: absolute; inset: 0;
+  background: var(--expense);
+  display: flex; align-items: center; justify-content: flex-end;
+  padding-right: 22px;
+  color: #fff; font-weight: 700; font-size: 14px;
+  letter-spacing: 0.02em;
+  border-radius: 14px;
+}
+.tx-item {
+  position: relative;
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  transition: transform .28s var(--spring);
+  will-change: transform;
+  touch-action: pan-y;
+}
+.tx-item.income { border-left: 3px solid var(--income); }
+.tx-item.expense { border-left: 3px solid var(--expense); }
+.tx-icon {
+  width: 42px; height: 42px; border-radius: 13px;
+  display: grid; place-items: center; font-size: 20px;
+  flex-shrink: 0;
+}
+.tx-icon.in { background: var(--income-tint); }
+.tx-icon.ex { background: var(--expense-tint); }
+.tx-main { flex: 1; min-width: 0; }
+.tx-name { font-size: 14.5px; font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tx-meta { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--text-2); margin-top: 2px; font-weight: 500; }
+.tx-cat-chip { background: var(--gold-tint); color: var(--gold-dark); padding: 2px 7px; border-radius: 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.tx-amount {
+  font-family: var(--font-display); font-weight: 600;
+  font-size: 17px; letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.tx-amount.in { color: var(--income); }
+.tx-amount.ex { color: var(--expense); }
+
+/* ========== EMPTY STATE ========== */
+.empty {
+  text-align: center; padding: 40px 20px 20px;
+  color: var(--text-2);
+}
+.empty-art {
+  width: 120px; height: 120px; margin: 0 auto 16px;
+  display: grid; place-items: center;
+  background: radial-gradient(circle at 30% 30%, #FFF8E8, #FDFAF5);
+  border-radius: 36px;
+  box-shadow: inset 0 0 0 1px var(--border-soft);
+}
+.empty-title { font-family: var(--font-display); font-size: 18px; font-weight: 600; color: var(--text); margin-bottom: 4px; }
+.empty-sub { font-size: 13px; font-weight: 500; }
+
+/* ========== HISTORY CALENDAR ========== */
+.cal-strip {
+  display: flex; gap: 8px; overflow-x: auto; padding: 4px 4px 12px;
+  margin: 14px -20px 0; padding-left: 20px; padding-right: 20px;
+  scrollbar-width: none;
+}
+.cal-strip::-webkit-scrollbar { display: none; }
+.cal-pill {
+  flex-shrink: 0;
+  min-width: 52px;
+  padding: 10px 6px 8px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 14px;
+  text-align: center;
+  transition: all .18s var(--ease);
+  position: relative;
+  box-shadow: var(--shadow-sm);
+}
+.cal-pill .dow { font-size: 12px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; text-transform: uppercase; }
+.cal-pill .dnum { font-family: var(--font-display); font-size: 20px; font-weight: 600; margin-top: 2px; color: var(--text); }
+.cal-pill .dot { position: absolute; bottom: 6px; left: 50%; transform: translateX(-50%); width: 5px; height: 5px; border-radius: 50%; background: var(--income); }
+.cal-pill.today { background: var(--gold-grad); border-color: transparent; box-shadow: 0 6px 16px rgba(196, 151, 58, 0.35); }
+.cal-pill.today .dow, .cal-pill.today .dnum { color: #fff; }
+.cal-pill.today .dot { background: #fff; }
+.cal-pill.selected:not(.today) { border-color: var(--gold); background: var(--gold-tint); }
+.cal-pill.selected:not(.today) .dnum { color: var(--gold); }
+
+.date-group { margin-top: 20px; }
+.date-group-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 0 4px 8px;
+  border-bottom: 1px dashed var(--border);
+  margin-bottom: 10px;
+}
+.date-group-title { font-size: 13px; font-weight: 700; color: var(--text); letter-spacing: 0.02em; }
+.date-group-title span { color: var(--text-muted); font-weight: 500; margin-left: 6px; }
+.date-group-profit { font-family: var(--font-display); font-size: 15px; font-weight: 600; color: var(--gold); }
+
+/* ========== STATS ========== */
+.stats-title { font-family: var(--font-display); font-size: 26px; font-weight: 600; margin: 18px 4px 16px; letter-spacing: -0.01em; }
+.stats-nav {
+  display: flex; align-items: center; justify-content: space-between;
+  margin: 18px 4px 16px;
+}
+.stats-nav button {
+  font-size: 12.5px; font-weight: 600; color: var(--gold-dark);
+  padding: 6px 12px; border-radius: 8px;
+  transition: opacity .15s var(--ease);
+}
+.stats-nav button:disabled { opacity: 0.3; pointer-events: none; }
+.stats-nav button:active { opacity: 0.6; }
+#statsMonth { font-family: var(--font-display); font-size: 26px; font-weight: 600; letter-spacing: -0.01em; }
+
+/* Toggle switch for manage cats */
+.toggle-switch {
+  position: relative; width: 44px; height: 26px; flex-shrink: 0;
+}
+.toggle-switch input { opacity: 0; width: 0; height: 0; }
+.toggle-switch .slider {
+  position: absolute; inset: 0; background: var(--border);
+  border-radius: 26px; cursor: pointer;
+  transition: background .2s var(--ease);
+}
+.toggle-switch .slider::before {
+  content: ''; position: absolute;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; left: 3px; top: 3px;
+  transition: transform .2s var(--ease);
+  box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+}
+.toggle-switch input:checked + .slider { background: var(--gold); }
+.toggle-switch input:checked + .slider::before { transform: translateX(18px); }
+
+.manage-cat-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+}
+.manage-cat-row + .manage-cat-row { border-top: 1px solid var(--border-soft); }
+.manage-cat-row .em { font-size: 20px; width: 28px; text-align: center; }
+.manage-cat-row .name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+
+/* Color circle for custom cats without emoji */
+.color-circle {
+  width: 22px; height: 22px; border-radius: 50%; display: inline-block; vertical-align: middle;
+}
+.cat-btn .color-circle, .tx-icon .color-circle { width: 22px; height: 22px; }
+.custom-cat-row .color-circle { width: 20px; height: 20px; }
+
+/* Cat add-new button in grid */
+.cat-btn.cat-add-new { border-style: dashed; border-color: var(--gold); background: var(--gold-tint); }
+.cat-btn.cat-add-new .em { font-size: 18px; }
+.cat-btn.cat-add-new .name { color: var(--gold-dark); font-weight: 700; font-size: 11px; }
+.stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.stat-card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: 18px; padding: 16px 14px;
+  box-shadow: var(--shadow-sm);
+  position: relative; overflow: hidden;
+}
+.stat-card .accent {
+  position: absolute; top: 14px; right: 14px;
+  width: 32px; height: 32px; border-radius: 10px;
+  display: grid; place-items: center; font-size: 14px;
+}
+.stat-card .label { font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; font-weight: 700; color: var(--text-2); }
+.stat-card .value { font-family: var(--font-display); font-size: 24px; font-weight: 600; margin-top: 8px; letter-spacing: -0.01em; }
+.stat-card .sub { font-size: 12px; color: var(--text-muted); margin-top: 2px; font-weight: 500; }
+.stat-card.gold .value { color: var(--gold); }
+.stat-card.gold .accent { background: var(--gold-tint); }
+.stat-card.green .value { color: var(--income); }
+.stat-card.green .accent { background: var(--income-tint); }
+.stat-card.slate .value { color: #3E5068; }
+.stat-card.slate .accent { background: rgba(62, 80, 104, 0.1); }
+.stat-card.purple .value { color: #6B46A8; }
+.stat-card.purple .accent { background: rgba(107, 70, 168, 0.1); }
+
+.chart-card {
+  background: var(--surface);
+  border-radius: 18px; padding: 18px 16px 14px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+  margin-top: 16px;
+}
+.chart-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 16px; }
+.chart-title { font-family: var(--font-display); font-size: 16px; font-weight: 600; }
+.chart-legend { font-size: 12px; color: var(--text-2); display: flex; gap: 10px; }
+.chart-legend span { display: flex; align-items: center; gap: 5px; font-weight: 500; }
+.chart-legend i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+.chart {
+  display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px;
+  align-items: end; height: 140px;
+}
+.chart-day { display: flex; flex-direction: column; align-items: center; gap: 4px; height: 100%; justify-content: flex-end; }
+.chart-bars { display: flex; gap: 3px; align-items: end; height: 100%; width: 100%; justify-content: center; }
+.chart-bar {
+  width: 9px; min-height: 3px;
+  border-radius: 5px 5px 2px 2px;
+  transition: height 500ms cubic-bezier(.22,.8,.36,1);
+}
+.chart-bar.in { background: linear-gradient(180deg, #2E9669, var(--income)); }
+.chart-bar.ex { background: linear-gradient(180deg, #E55342, var(--expense)); }
+.chart-label { font-size: 12px; font-weight: 600; color: var(--text-2); letter-spacing: 0.02em; }
+.chart-day.today .chart-label { color: var(--gold); font-weight: 700; }
+.chart-day.today .chart-bar { width: 11px; }
+
+.top-services {
+  background: var(--surface);
+  border-radius: 18px; padding: 18px 16px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-soft);
+  margin-top: 16px;
+}
+.svc-row { display: flex; align-items: center; gap: 10px; padding: 8px 0; }
+.svc-row + .svc-row { border-top: 1px dashed var(--border-soft); }
+.svc-rank { font-family: var(--font-display); font-weight: 600; color: var(--gold); font-size: 15px; width: 18px; }
+.svc-main { flex: 1; min-width: 0; }
+.svc-name { font-size: 13.5px; font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 6px; }
+.svc-bar { height: 4px; border-radius: 3px; background: var(--gold-tint); margin-top: 6px; overflow: hidden; }
+.svc-bar-fill { height: 100%; background: var(--gold-grad); border-radius: 3px; transition: width 500ms var(--ease); }
+.svc-meta { font-size: 12px; color: var(--text-2); margin-top: 3px; font-weight: 500; }
+.svc-amt { font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--gold-dark); }
+
+.bilan-banner {
+  margin-top: 18px;
+  background: var(--gold-grad);
+  border-radius: 18px;
+  padding: 18px 20px;
+  color: #fff;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 8px 22px rgba(196, 151, 58, 0.32);
+  transition: transform .18s var(--ease);
+}
+.bilan-banner:active { transform: translateY(-2px); }
+.bilan-banner .t { font-family: var(--font-display); font-size: 17px; font-weight: 600; }
+.bilan-banner .s { font-size: 12px; opacity: 0.9; margin-top: 2px; font-weight: 500; }
+.bilan-banner .arrow { font-size: 20px; }
+
+/* ========== SETTINGS ========== */
+.settings-group { margin-top: 16px; background: var(--surface); border-radius: 18px; overflow: hidden; box-shadow: var(--shadow-sm); border: 1px solid var(--border-soft); }
+.setting-row { display: flex; align-items: center; gap: 14px; padding: 16px; width: 100%; text-align: left; }
+.setting-row + .setting-row { border-top: 1px solid var(--border-soft); }
+.setting-row .ic { width: 36px; height: 36px; border-radius: 11px; display: grid; place-items: center; background: var(--gold-tint); font-size: 16px; flex-shrink: 0; }
+.setting-row .main { flex: 1; min-width: 0; }
+.setting-row .title { font-size: 14px; font-weight: 600; color: var(--text); }
+.setting-row .value { font-size: 12px; color: var(--text-2); margin-top: 2px; font-weight: 500; }
+.setting-row .chev { color: var(--text-muted); }
+.setting-row.danger .ic { background: var(--expense-tint); }
+.setting-row.danger .title { color: var(--expense); }
+
+/* Manage categories toggle rows */
+.mc-row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--border-soft); }
+.mc-row:last-child { border-bottom: 0; }
+.mc-row .em { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--gold-tint); font-size: 16px; flex-shrink: 0; }
+.mc-row .name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.mc-row .mc-group { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 14px 0 4px; }
+.mc-toggle { position: relative; width: 42px; height: 24px; background: var(--bg3); border-radius: 999px; cursor: pointer; transition: background .2s var(--ease); flex-shrink: 0; }
+.mc-toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  transition: transform .2s var(--ease);
+}
+.mc-toggle.on { background: var(--gold); }
+.mc-toggle.on::after { transform: translateX(18px); }
+.app-footer {
+  text-align: center; padding: 30px 20px 20px;
+  color: var(--text-muted); font-size: 12px;
+}
+.app-footer .logo { font-family: var(--font-display); font-size: 18px; color: var(--gold); font-weight: 600; margin-bottom: 2px; }
+
+/* ========== TAB BAR ========== */
+.tabbar {
+  position: fixed; bottom: 0; left: 0; right: 0;
+  max-width: 430px; margin: 0 auto;
+  background: rgba(253, 250, 245, 0.86);
+  backdrop-filter: blur(18px) saturate(1.3);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3);
+  border-top: 1px solid var(--border);
+  padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  z-index: 50;
+}
+@media (min-width: 431px) {
+  .tabbar {
+    position: absolute;
+    border-radius: 0 0 32px 32px;
+    padding-bottom: 10px;
+  }
+}
+.tab-btn {
+  display: flex; flex-direction: column; align-items: center;
+  gap: 4px; padding: 6px 2px; border-radius: 12px;
+  color: var(--text-muted);
+  transition: color .2s var(--ease);
+}
+.tab-btn.active { color: var(--gold); }
+.tab-btn svg { width: 22px; height: 22px; stroke: currentColor; fill: none; stroke-width: 1.8; }
+.tab-btn.active svg { stroke-width: 2.1; }
+.tab-btn span { font-size: 12px; font-weight: 700; letter-spacing: 0.02em; }
+.tab-btn .ar { font-family: var(--font-ar); font-size: 11px; font-weight: 500; opacity: 0.55; }
+
+/* ========== MODAL / SHEET ========== */
+.scrim {
+  position: fixed; inset: 0;
+  background: rgba(28, 26, 23, 0.45);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none;
+  transition: opacity .3s var(--ease);
+  z-index: 90;
+}
+.scrim.open { opacity: 1; pointer-events: auto; }
+.sheet {
+  position: fixed; left: 0; right: 0; bottom: var(--kb, 0px);
+  max-width: 430px; margin: 0 auto;
+  background: var(--bg);
+  border-radius: 28px 28px 0 0;
+  padding: 10px 22px calc(24px + env(safe-area-inset-bottom));
+  transform: translateY(110%);
+  transition: transform .45s cubic-bezier(.34, 1.2, .64, 1), bottom .22s var(--ease);
+  z-index: 100;
+  max-height: 92vh;
+  overflow-y: auto;
+  box-shadow: 0 -20px 50px rgba(60, 40, 10, 0.2);
+}
+.sheet.open { transform: translateY(0); }
+.sheet-handle {
+  width: 44px; height: 5px; border-radius: 3px; background: var(--border);
+  margin: 0 auto 18px; display: block;
+}
+.sheet-title { font-family: var(--font-display); font-size: 22px; font-weight: 600; text-align: center; }
+.sheet-sub { font-size: 13px; color: var(--text-2); text-align: center; margin-top: 4px; font-weight: 500; }
+
+.type-toggle {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: var(--border-soft);
+  border-radius: 14px; padding: 4px;
+  margin: 18px 0 8px;
+  position: relative;
+}
+.type-toggle button {
+  padding: 10px 0;
+  border-radius: 11px;
+  font-size: 13.5px; font-weight: 700;
+  color: var(--text-2);
+  transition: all .25s var(--ease);
+  z-index: 1;
+}
+.type-toggle button.active.in { background: var(--income); color: #fff; box-shadow: 0 4px 10px rgba(27,122,75,.25); }
+.type-toggle button.active.ex { background: var(--expense); color: #fff; box-shadow: 0 4px 10px rgba(192,57,43,.25); }
+
+.amount-wrap {
+  text-align: center;
+  margin: 18px 0 6px;
+  display: flex; align-items: baseline; justify-content: center; gap: 8px;
+}
+.amount-input {
+  font-family: var(--font-display);
+  font-size: 44px; font-weight: 700;
+  text-align: center;
+  border: 0; background: transparent;
+  width: 70%; max-width: 280px;
+  color: var(--text);
+  letter-spacing: -0.02em;
+  padding: 0; line-height: 1.1;
+}
+.amount-suffix { font-family: var(--font-ui); font-size: 16px; font-weight: 700; color: var(--text-muted); letter-spacing: 0.06em; }
+
+.field-label { font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--text-2); margin: 18px 4px 8px; }
+.text-input {
+  width: 100%;
+  padding: 13px 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text);
+  transition: border-color .2s var(--ease);
+}
+.text-input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-tint); }
+
+.cat-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.cat-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 10px 4px;
+  border-radius: 12px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  transition: transform .2s var(--spring), background .2s var(--ease), border-color .2s var(--ease);
+}
+.cat-btn.selected {
+  background: var(--gold-tint);
+  border-color: var(--gold);
+  animation: catBounce .32s var(--spring);
+}
+@keyframes catBounce { 0% { transform: scale(0.95); } 60% { transform: scale(1.04); } 100% { transform: scale(1); } }
+.cat-btn .em { font-size: 22px; }
+.cat-btn .name { font-size: 12px; font-weight: 600; color: var(--text-2); }
+.cat-btn.selected .name { color: var(--gold); font-weight: 700; }
+
+/* Sub-picker (subcategory pills below cat-grid) */
+.sub-picker-wrap { margin-top: 14px; }
+.sub-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sub-pill {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .12s var(--ease), background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.sub-pill:active { transform: scale(0.96); }
+.sub-pill.selected {
+  background: var(--gold-tint);
+  border-color: var(--gold);
+  color: var(--gold-dark);
+}
+.price-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+.save-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.save-price-row input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer;
+}
+
+.btn-primary {
+  width: 100%; padding: 16px;
+  background: var(--gold-grad);
+  color: #fff; font-weight: 700; font-size: 15px;
+  border-radius: 14px; margin-top: 20px;
+  letter-spacing: 0.02em;
+  box-shadow: 0 8px 20px rgba(196, 151, 58, 0.32);
+  transition: transform .15s var(--ease);
+}
+.btn-primary:active { transform: scale(0.97); }
+.btn-primary:disabled { opacity: 0.45; box-shadow: none; }
+
+.btn-secondary {
+  width: 100%; padding: 14px;
+  background: var(--surface);
+  color: var(--text); font-weight: 600; font-size: 14px;
+  border: 1px solid var(--border);
+  border-radius: 12px; margin-top: 10px;
+}
+
+/* ========== GOAL MODAL ========== */
+.chip-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.chip {
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  font-size: 13px; font-weight: 700;
+  color: var(--text-2);
+  transition: all .2s var(--ease);
+}
+.chip.selected { background: var(--gold-tint); border-color: var(--gold); color: var(--gold); }
+
+/* ========== SHARE MODAL ========== */
+.share-preview {
+  background: linear-gradient(140deg, #FFFFFF 0%, #FFF8E8 100%);
+  border: 1px solid rgba(196,151,58,0.18);
+  border-radius: 18px;
+  padding: 20px;
+  margin-top: 18px;
+  font-family: 'SF Mono', Menlo, monospace;
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.share-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.share-btn {
+  padding: 14px; border-radius: 12px;
+  font-size: 13.5px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  transition: transform .15s var(--ease);
+}
+.share-btn:active { transform: scale(0.97); }
+.share-btn.wa { background: #25D366; color: #fff; }
+.share-btn.copy { background: var(--surface); color: var(--text); border: 1.5px solid var(--border); }
+
+/* ========== TOAST ========== */
+.toast {
+  position: fixed; top: calc(18px + env(safe-area-inset-top));
+  left: 50%; transform: translateX(-50%) translateY(-120%);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--income);
+  box-shadow: var(--shadow-lg);
+  padding: 12px 18px;
+  border-radius: 14px;
+  font-size: 13.5px; font-weight: 600;
+  color: var(--text);
+  z-index: 200;
+  transition: transform .45s var(--spring);
+  display: flex; align-items: center; gap: 10px;
+  max-width: 320px;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+.toast.error { border-left-color: var(--expense); }
+
+/* ========== WELCOME ========== */
+.welcome {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 500;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 28px calc(40px + env(safe-area-inset-bottom));
+  max-width: 430px; margin: 0 auto;
+  animation: fadeIn .4s var(--ease);
+}
+.welcome.hidden { display: none; }
+@media (min-width: 600px) {
+  .welcome { border-radius: 28px; }
+}
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+.welcome-logo {
+  font-size: 70px;
+  animation: pulse 2.4s ease-in-out infinite;
+  filter: drop-shadow(0 10px 20px rgba(196, 151, 58, 0.25));
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.08); }
+}
+.welcome-title {
+  font-family: var(--font-display); font-size: 54px; font-weight: 700;
+  background: var(--gold-grad);
+  -webkit-background-clip: text; background-clip: text;
+  -webkit-text-fill-color: transparent;
+  margin-top: 12px;
+  letter-spacing: -0.02em;
+}
+.welcome-ar { font-family: var(--font-ar); font-size: 22px; color: var(--text-muted); margin-top: 2px; }
+.welcome-sub { font-size: 14px; color: var(--text-2); margin-top: 14px; text-align: center; max-width: 300px; font-weight: 500; line-height: 1.45; }
+.welcome-form { width: 100%; max-width: 340px; margin-top: 32px; }
+.welcome-input {
+  width: 100%; padding: 16px 18px;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  font-size: 15px; text-align: center;
+  box-shadow: var(--shadow-sm);
+  transition: border-color .2s var(--ease);
+}
+.welcome-input:focus { border-color: var(--gold); box-shadow: 0 0 0 5px var(--gold-tint); }
+.welcome-skip {
+  display: block; text-align: center; margin-top: 16px;
+  font-size: 13px; color: var(--text-muted); font-weight: 500;
+}
+
+/* ========== LANGUAGE TOGGLE ========== */
+.lang-toggle {
+  display: inline-flex;
+  background: var(--bg2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 4px;
+  gap: 2px;
+}
+.lang-toggle button {
+  padding: 9px 18px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--text-2);
+  transition: all .22s var(--ease);
+  min-width: 92px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.lang-toggle button.active {
+  background: var(--gold-grad);
+  color: #fff;
+  box-shadow: 0 4px 10px rgba(196, 151, 58, 0.28);
+}
+.lang-toggle .flag { font-size: 15px; }
+
+.welcome-lang-wrap {
+  margin: 24px 0 4px;
+  display: flex; flex-direction: column; align-items: center; gap: 8px;
+}
+.welcome-lang-label {
+  font-size: 12px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+
+.setting-lang {
+  padding: 14px 16px 18px;
+  border-top: 1px solid var(--border-soft);
+}
+.setting-lang-label {
+  display: flex; align-items: center; gap: 10px;
+  margin-bottom: 10px;
+}
+.setting-lang-label .ic {
+  width: 36px; height: 36px; border-radius: 11px;
+  display: grid; place-items: center;
+  background: var(--gold-tint); font-size: 16px;
+}
+.setting-lang-label .txt { font-size: 14px; font-weight: 600; color: var(--text); }
+.setting-lang-label .sub { font-size: 12px; color: var(--text-2); font-weight: 500; margin-top: 1px; }
+
+/* ========== UTILS ========== */
+.countup { display: inline-block; }
+
+/* ========== SHEET CLOSE BUTTON ========== */
+.sheet-close {
+  position: absolute;
+  top: 14px; right: 16px;
+  width: 34px; height: 34px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--bg2);
+  color: var(--text-2);
+  font-size: 22px; line-height: 1;
+  font-weight: 500;
+  border: 1px solid var(--border-soft);
+  transition: transform .15s var(--ease), background .15s var(--ease);
+  z-index: 2;
+}
+.sheet-close:active { transform: scale(0.92); background: var(--border); }
+.sheet-close:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ========== DATE CHIP (in tx sheet) ========== */
+.date-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 10px; margin-top: 4px;
+}
+.date-row .lbl {
+  font-size: 12px; font-weight: 600; color: var(--text-2);
+  letter-spacing: 0.02em;
+}
+.date-chip-input {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: 13.5px; font-weight: 600;
+  color: var(--text);
+  font-family: inherit;
+  transition: border-color .2s var(--ease);
+  min-height: 36px;
+}
+.date-chip-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px var(--gold-tint); }
+
+/* Optional-marker on a field label */
+.field-label .opt {
+  color: var(--text-muted);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  margin-left: 6px;
+  font-size: 11px;
+}
+
+/* ========== CUSTOM CATEGORIES (settings) ========== */
+.custom-cats-list { display: flex; flex-direction: column; }
+.custom-cat-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 16px;
+  border-top: 1px solid var(--border-soft);
+}
+.custom-cat-row .ic {
+  width: 36px; height: 36px; border-radius: 11px;
+  background: var(--gold-tint);
+  display: grid; place-items: center;
+  font-size: 18px;
+}
+.custom-cat-row .name {
+  flex: 1; font-size: 14px; font-weight: 600; color: var(--text);
+}
+.custom-cat-row .del {
+  width: 32px; height: 32px; border-radius: 50%;
+  background: var(--red-bg); color: var(--expense);
+  display: grid; place-items: center;
+  font-size: 16px; font-weight: 600;
+  transition: transform .15s var(--ease);
+}
+.custom-cat-row .del:active { transform: scale(0.9); }
+.custom-cat-row .del:focus-visible { outline: 2px solid var(--expense); outline-offset: 2px; }
+
+/* Emoji picker grid (in custom cat sheet) */
+.emoji-grid {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+}
+.emoji-btn {
+  padding: 8px 0; border-radius: 10px;
+  background: var(--bg2);
+  font-size: 22px; line-height: 1;
+  border: 1.5px solid transparent;
+  transition: all .2s var(--ease);
+}
+.emoji-btn.selected {
+  background: var(--gold-tint);
+  border-color: var(--gold);
+  transform: scale(1.05);
+}
+.emoji-btn:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+
+/* ========== TOAST ACTION (undo) ========== */
+.toast-action {
+  margin-left: 6px;
+  padding: 6px 12px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--gold-dark);
+  background: var(--gold-bg);
+  border-radius: 8px;
+  letter-spacing: 0.02em;
+  transition: transform .15s var(--ease), background .15s var(--ease);
+}
+.toast-action:active { transform: scale(0.95); background: var(--gold-tint-strong); }
+
+/* ========== LOGIN OVERLAY ========== */
+.login-overlay {
+  position: fixed; inset: 0;
+  background: var(--bg);
+  z-index: 600;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 40px 28px calc(40px + env(safe-area-inset-bottom));
+  max-width: 430px; margin: 0 auto;
+  animation: fadeIn .4s var(--ease);
+}
+.login-overlay.hidden { display: none; }
+.login-lang-wrap { display: flex; justify-content: center; width: 100%; margin-bottom: 22px; }
+@media (min-width: 600px) { .login-overlay { border-radius: 28px; } }
+.login-step { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
+.login-step.hidden { display: none; }
+.login-logo { font-size: 60px; filter: drop-shadow(0 8px 16px rgba(196,151,58,.25)); }
+.login-title { font-family: var(--font-display); font-size: 42px; font-weight: 700; background: var(--gold-grad); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; margin-top: 10px; letter-spacing: -0.02em; }
+.login-ar { font-family: var(--font-ar); font-size: 20px; color: var(--text-muted); margin-top: 2px; }
+.login-sub { font-size: 13.5px; color: var(--text-2); margin-top: 12px; text-align: center; max-width: 280px; font-weight: 500; line-height: 1.5; }
+.login-input-wrap { width: 100%; margin-top: 28px; }
+.login-label { font-size: 11px; letter-spacing: .12em; text-transform: uppercase; font-weight: 700; color: var(--text-2); margin-bottom: 8px; }
+.login-input { width: 100%; padding: 15px 16px; background: var(--surface); border: 1.5px solid var(--border); border-radius: 14px; font-size: 15px; color: var(--text); transition: border-color .2s var(--ease); font-family: inherit; }
+.login-input:focus { border-color: var(--gold); box-shadow: 0 0 0 4px var(--gold-tint); outline: none; }
+.login-otp-hint { font-size: 12px; color: var(--text-muted); text-align: center; margin-top: 10px; font-weight: 500; }
+.login-back { display: block; text-align: center; margin-top: 14px; font-size: 13px; color: var(--text-muted); font-weight: 500; background: none; border: none; cursor: pointer; font-family: inherit; }
+.login-error { font-size: 12.5px; color: var(--expense); text-align: center; margin-top: 10px; font-weight: 600; min-height: 20px; }
+
+/* ========== SYNC INDICATOR ========== */
+.sync-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--gold);
+  position: absolute; top: 10px; right: 10px;
+  animation: syncPulse 1.2s ease-in-out infinite;
+}
+@keyframes syncPulse { 0%,100% { opacity: 1; transform: scale(1); } 50% { opacity: .4; transform: scale(.7); } }
+
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN OVERLAY -->
+<div class="login-overlay hidden" id="loginOverlay">
+
+  <!-- Language toggle (top, above logo) -->
+  <div class="login-lang-wrap">
+    <div class="lang-toggle" id="loginLang">
+      <button data-lang="ar" type="button"><span class="flag">🇲🇦</span> Darija</button>
+      <button data-lang="fr" type="button"><span class="flag">🇫🇷</span> Français</button>
+    </div>
+  </div>
+
+  <!-- STEP 1: Email input -->
+  <div class="login-step" id="loginStep1">
+    <div class="login-logo">💰</div>
+    <div class="login-title">Hsabi</div>
+    <div class="login-ar">حسابي</div>
+    <div class="login-sub" id="loginSub1">Dkhol b email dyalk bach tsejjel w t-sync data dyalk f kolchi device.</div>
+    <div class="login-input-wrap">
+      <div class="login-label" id="loginEmailLabel">Email</div>
+      <input class="login-input" id="loginEmail" type="email" inputmode="email" placeholder="nom@example.com" autocomplete="email" />
+    </div>
+    <div class="login-error" id="loginError1"></div>
+    <button class="btn-primary" id="loginSendOtp" style="max-width:340px;width:100%">Ib3et lien 🔗</button>
+    <a class="login-back" id="loginSkipAuth" href="#"></a>
+  </div>
+
+  <!-- STEP 2: Waiting for click -->
+  <div class="login-step hidden" id="loginStep2">
+    <div class="login-logo" style="animation:pulse 2s ease-in-out infinite">📧</div>
+    <div class="login-title" id="loginStep2Title" style="font-size:28px;margin-top:10px">Check email dyalk</div>
+    <div class="login-sub" id="loginSub2" style="margin-top:14px">B9awlak lien f email — click 3lih w l-app kat-fta7 automatiquement.<br/><br/>Check spam ila ma-j9itich f inbox.</div>
+    <div class="login-error" id="loginError2"></div>
+    <button class="login-back" id="loginBackBtn" type="button" style="margin-top:24px">← Bdel email</button>
+  </div>
+
+</div>
+
+<!-- WELCOME -->
+
+<div class="welcome hidden" id="welcome">
+  <div class="welcome-logo">💰</div>
+  <div class="welcome-title">Hsabi</div>
+  <div class="welcome-ar">حسابي</div>
+  <div class="welcome-sub" id="welcomeSub">3rf rbhk f 30 tanya.<br/>Bla Excel. Bla cahier. Ghir hna.</div>
+
+  <div class="welcome-lang-wrap">
+    <div class="welcome-lang-label" id="welcomeLangLabel">Khtar luga · Choisir la langue</div>
+    <div class="lang-toggle" id="welcomeLang">
+      <button data-lang="ar" class="active"><span class="flag">🇲🇦</span> Darija</button>
+      <button data-lang="fr"><span class="flag">🇫🇷</span> Français</button>
+    </div>
+  </div>
+
+  <div class="welcome-form">
+    <input class="welcome-input" id="welcomeInput" placeholder="Smiya d salon dyalk... ex: Casa Barber, Nails by Sara" maxlength="40" autocomplete="off" />
+    <button class="btn-primary" style="margin-top:14px" id="welcomeStart">Nbda — نبدا 🚀</button>
+    <a class="welcome-skip" id="welcomeSkip" href="#">Salta hadchi</a>
+  </div>
+</div>
+
+<!-- APP -->
+<div class="app" id="app">
+
+  <header class="app-header">
+    <div class="greeting-wrap">
+      <div class="greeting-label" id="greetLabel">Bilan dyal lyom</div>
+      <div class="greeting" id="greet">Sbah lkhir! <span class="wave">🌅</span></div>
+    </div>
+    <button class="header-btn" id="shareTopBtn" aria-label="Share">
+      <svg viewBox="0 0 24 24" fill="none" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+    </button>
+  </header>
+
+  <!-- TAB: DAR -->
+  <section class="tab-content" id="tab-dar">
+
+    <div class="hero">
+      <div class="hero-label"><span id="heroLabelTxt">Rbe7 lyom</span> <span class="ar" id="heroLabelAr">ربح اليوم</span></div>
+      <div class="hero-amount"><span id="heroAmount">0</span><span class="currency">DH</span></div>
+      <div class="hero-sub" id="heroSub">Zid chi khadma bach tbda 💪</div>
+      <div class="hero-stats">
+        <div class="mini-stat">
+          <div class="mini-stat-label"><span class="mini-stat-dot in"></span> <span id="heroIncomeLbl">Madkhoul</span></div>
+          <div class="mini-stat-val in"><span id="heroIncome">0</span> <span style="font-size:12px;color:var(--text-2);font-family:var(--font-ui)">DH</span></div>
+        </div>
+        <div class="mini-stat">
+          <div class="mini-stat-label"><span class="mini-stat-dot ex"></span> <span id="heroExpenseLbl">Masrouf</span></div>
+          <div class="mini-stat-val ex"><span id="heroExpense">0</span> <span style="font-size:12px;color:var(--text-2);font-family:var(--font-ui)">DH</span></div>
+        </div>
+      </div>
+    </div>
+
+    <button class="goal" id="goalCard">
+      <div class="goal-head">
+        <div class="goal-title"><span id="goalTitleTxt">Objectif lyom</span> <span class="ar">الهدف</span></div>
+        <div class="goal-pct" id="goalPct">0%</div>
+      </div>
+      <div class="goal-track"><div class="goal-fill" id="goalFill"></div></div>
+      <div class="goal-sub"><span><b id="goalCurrent">0</b> DH</span><span><span id="goalTargetLbl">L'objectif:</span> <b id="goalTarget">1200</b> DH</span></div>
+    </button>
+
+    <div class="quick-grid">
+      <button class="quick-card in" data-add="income">
+        <div class="quick-emoji">💚</div>
+        <div class="quick-title" id="quickInTitle">Zid Madkhoul</div>
+        <div class="quick-sub" id="quickInSub">Khadma jdida</div>
+      </button>
+      <button class="quick-card ex" data-add="expense">
+        <div class="quick-emoji">🔴</div>
+        <div class="quick-title" id="quickExTitle">Zid Masrouf</div>
+        <div class="quick-sub" id="quickExSub">Shra wla fatora</div>
+      </button>
+    </div>
+
+    <div class="section-head">
+      <div class="section-title"><span id="todaySecTxt">Lyom</span> <span class="ar">اليوم</span></div>
+      <button class="section-link" id="gotoHistory">Kolchi ›</button>
+    </div>
+    <div id="todayList"></div>
+  </section>
+
+  <!-- TAB: LHSAB -->
+  <section class="tab-content tab-hidden" id="tab-lhsab">
+    <div class="section-head" style="margin-top:10px">
+      <div class="section-title"><span id="lhsabSecTxt">Lhsab</span> <span class="ar">الحساب</span></div>
+      <button class="section-link" id="resetFilter">Kolchi</button>
+    </div>
+    <div class="cal-strip" id="calStrip"></div>
+    <div id="historyList"></div>
+  </section>
+
+  <!-- TAB: STATS -->
+  <section class="tab-content tab-hidden" id="tab-stats">
+    <div class="stats-nav">
+      <button id="statsPrev">‹</button>
+      <div id="statsMonth">—</div>
+      <button id="statsNext" disabled>›</button>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card gold">
+        <div class="accent">💰</div>
+        <div class="label" id="statProfitLbl">Rbe7 chhar</div>
+        <div class="value" id="statProfit">0</div>
+        <div class="sub" id="statProfitSub">DH had chhar</div>
+      </div>
+      <div class="stat-card green">
+        <div class="accent">📅</div>
+        <div class="label" id="statDaysLbl">Jours actifs</div>
+        <div class="value" id="statDays">0</div>
+        <div class="sub" id="statDaysSub">yam khdmti</div>
+      </div>
+      <div class="stat-card slate">
+        <div class="accent">📊</div>
+        <div class="label" id="statAvgLbl">Moy. / jour</div>
+        <div class="value" id="statAvg">0</div>
+        <div class="sub" id="statAvgSub">DH / nhar</div>
+      </div>
+      <div class="stat-card purple">
+        <div class="accent">🏆</div>
+        <div class="label" id="statBestLbl">Meilleur jour</div>
+        <div class="value" id="statBest">0</div>
+        <div class="sub" id="statBestSub">DH madkhoul</div>
+      </div>
+    </div>
+
+    <div class="chart-card">
+      <div class="chart-head">
+        <div class="chart-title" id="chart7Title">7 ayam lkhirin</div>
+        <div class="chart-legend">
+          <span><i style="background:var(--income)"></i><span id="legendIn">Madkhoul</span></span>
+          <span><i style="background:var(--expense)"></i><span id="legendEx">Masrouf</span></span>
+        </div>
+      </div>
+      <div class="chart" id="chart"></div>
+    </div>
+
+    <div class="top-services">
+      <div class="chart-title" style="margin-bottom:12px" id="topSvcTitle">Top 5 khadmat</div>
+      <div id="topServices"></div>
+    </div>
+
+    <button class="bilan-banner" id="bilanShare">
+      <div>
+        <div class="t" id="bilanBannerT">Sift bilan lyom</div>
+        <div class="s" id="bilanBannerS">WhatsApp wla copiy — fin briti</div>
+      </div>
+      <div class="arrow">→</div>
+    </button>
+  </section>
+
+  <!-- TAB: SETTINGS -->
+  <section class="tab-content tab-hidden" id="tab-settings">
+    <div class="section-head" style="margin-top:10px">
+      <div class="section-title"><span id="settingsSecTxt">Paramètres</span> <span class="ar">إعدادات</span></div>
+    </div>
+
+    <div class="settings-group">
+      <div class="setting-lang">
+        <div class="setting-lang-label">
+          <div class="ic">🌐</div>
+          <div>
+            <div class="txt" id="setLangTitle">Luga · Langue</div>
+            <div class="sub" id="setLangSub">Khtar luga dyalk</div>
+          </div>
+        </div>
+        <div class="lang-toggle" id="settingsLang" style="width:100%; display:flex;">
+          <button data-lang="ar" style="flex:1"><span class="flag">🇲🇦</span> Darija</button>
+          <button data-lang="fr" style="flex:1"><span class="flag">🇫🇷</span> Français</button>
+        </div>
+      </div>
+      <button class="setting-row" id="editName">
+        <div class="ic">🏪</div>
+        <div class="main">
+          <div class="title" id="setNameTitle">Smiya d salon</div>
+          <div class="value" id="settingName">—</div>
+        </div>
+        <div class="chev">›</div>
+      </button>
+      <button class="setting-row" id="editGoal">
+        <div class="ic">🎯</div>
+        <div class="main">
+          <div class="title" id="setGoalTitle">Objectif lyom</div>
+          <div class="value"><span id="settingGoal">1200</span> <span id="setGoalUnit">DH / nhar</span></div>
+        </div>
+        <div class="chev">›</div>
+      </button>
+      <button class="setting-row" id="settingShare">
+        <div class="ic">📤</div>
+        <div class="main">
+          <div class="title" id="setShareTitle">Sift bilan</div>
+          <div class="value" id="setShareSub">WhatsApp wla copiy l text</div>
+        </div>
+        <div class="chev">›</div>
+      </button>
+    </div>
+
+    <div class="settings-group" id="customCatsGroup">
+      <div class="setting-row" style="cursor:default">
+        <div class="ic">✨</div>
+        <div class="main">
+          <div class="title" id="customCatsTitle">Mes catégories</div>
+          <div class="value"><span id="customCatsCount">0</span>/4 — <span id="customCatsSubTxt">Khadmat khassa dyalk</span></div>
+        </div>
+      </div>
+      <div class="custom-cats-list" id="customCatsList"></div>
+      <button class="setting-row" id="addCustomCat" type="button">
+        <div class="ic">➕</div>
+        <div class="main">
+          <div class="title" id="addCustomCatLbl">Zid catégorie</div>
+        </div>
+        <div class="chev">›</div>
+      </button>
+      <button class="setting-row" id="manageCatsBtn" type="button">
+        <div class="ic">👁️</div>
+        <div class="main">
+          <div class="title" id="manageCatsLbl">Catégories par défaut</div>
+          <div class="value" id="manageCatsSub">Masque celles que tu n'utilises pas</div>
+        </div>
+        <div class="chev">›</div>
+      </button>
+    </div>
+
+    <div class="settings-group">
+      <button class="setting-row danger" id="resetData">
+        <div class="ic">🗑️</div>
+        <div class="main">
+          <div class="title" id="setResetTitle">Msa7 kolchi</div>
+          <div class="value" id="setResetSub">Kolchi ghadi ymshi</div>
+        </div>
+      </button>
+    </div>
+
+    <div class="app-footer">
+      <div class="logo">Hsabi — حسابي</div>
+      <div id="footerLove">Made ❤️ l salon owners f Maroc</div>
+      <div style="margin-top:4px;opacity:0.7">v1.0</div>
+    </div>
+  </section>
+
+  <!-- TABBAR -->
+  <nav class="tabbar">
+    <button class="tab-btn active" data-tab="dar">
+      <svg viewBox="0 0 24 24"><path d="M3 10.2L12 3l9 7.2V20a1 1 0 01-1 1h-5v-7h-6v7H4a1 1 0 01-1-1z"/></svg>
+      <span id="tabLblDar">Dar</span>
+    </button>
+    <button class="tab-btn" data-tab="lhsab">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg>
+      <span id="tabLblLhsab">Lhsab</span>
+    </button>
+    <button class="tab-btn" data-tab="stats">
+      <svg viewBox="0 0 24 24"><path d="M3 20h18M7 16v-6M12 16V6M17 16v-9"/></svg>
+      <span id="tabLblStats">Stats</span>
+    </button>
+    <button class="tab-btn" data-tab="settings">
+      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      <span id="tabLblSet">Réglages</span>
+    </button>
+  </nav>
+
+</div>
+
+<!-- SCRIM -->
+<div class="scrim" id="scrim"></div>
+
+<!-- ADD TX SHEET -->
+<div class="sheet" id="txSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle" id="txSheetHandle"></span>
+  <button class="sheet-close" id="txSheetClose" type="button" aria-label="Close">&times;</button>
+  <div class="sheet-title" id="txTitle">Zid Madkhoul 💚</div>
+  <div class="sheet-sub" id="txSub">Chno drti lyom?</div>
+
+  <div class="type-toggle">
+    <button class="in active" data-type="income"><span>💚</span> <span id="txToggleIn">Madkhoul</span></button>
+    <button class="ex" data-type="expense"><span>🔴</span> <span id="txToggleEx">Masrouf</span></button>
+  </div>
+
+  <div class="amount-wrap">
+    <input class="amount-input" id="txAmount" inputmode="decimal" placeholder="0" maxlength="7" />
+    <div class="amount-suffix">DH</div>
+  </div>
+
+  <div class="date-row">
+    <span class="lbl">📅 <span id="txDateLbl">Date</span></span>
+    <input class="date-chip-input" id="txDate" type="date" />
+  </div>
+
+  <div class="field-label" id="txCatLbl">Catégorie</div>
+  <div class="cat-grid" id="catGrid"></div>
+
+  <!-- Sub-picker (only shown when current category has subs) -->
+  <div class="sub-picker-wrap" id="subPickerWrap" style="display:none">
+    <div class="field-label" id="subPickerLbl">Type de service</div>
+    <div class="sub-picker" id="subPicker"></div>
+    <div class="price-hint" id="priceHint" style="display:none"></div>
+    <label class="save-price-row" id="savePriceRow" style="display:none">
+      <input type="checkbox" id="savePriceCheck" />
+      <span id="savePriceLbl"></span>
+    </label>
+  </div>
+
+  <div class="field-label" id="txNameLblWrap"><span id="txNameLbl">Smiya</span><span class="opt" id="txNameOpt">(optionnel)</span></div>
+  <input class="text-input" id="txName" placeholder="ex: Coupe + balayage..." maxlength="60" />
+
+  <button class="btn-primary" id="txSubmit">Sajjel ✅</button>
+</div>
+
+<!-- GOAL SHEET -->
+<div class="sheet" id="goalSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle"></span>
+  <div class="sheet-title" id="goalSheetTitle">Objectif lyom 🎯</div>
+  <div class="sheet-sub" id="goalSheetSub">Ch7al bghiti trbe7 koul nhar?</div>
+
+  <div class="amount-wrap">
+    <input class="amount-input" id="goalAmount" inputmode="numeric" placeholder="1200" maxlength="6" />
+    <div class="amount-suffix">DH</div>
+  </div>
+
+  <div class="field-label" id="goalQuickLbl">Choix rapide</div>
+  <div class="chip-row" id="goalChips">
+    <button class="chip" data-goal="500">500</button>
+    <button class="chip" data-goal="800">800</button>
+    <button class="chip" data-goal="1200">1200</button>
+    <button class="chip" data-goal="2000">2000</button>
+    <button class="chip" data-goal="3000">3000</button>
+  </div>
+
+  <button class="btn-primary" id="goalSave">Sajjel ✅</button>
+</div>
+
+<!-- EDIT NAME SHEET -->
+<div class="sheet" id="editNameSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle"></span>
+  <button class="sheet-close" id="editNameClose" type="button" aria-label="Close">&times;</button>
+  <div class="sheet-title" id="editNameTitle">Smiya d salon 🏪</div>
+  <div class="sheet-sub" id="editNameSub">Ash smiya d salon dyalk?</div>
+
+  <div class="field-label" id="editNameFieldLbl">Smiya</div>
+  <input class="text-input" id="editNameInput" type="text" maxlength="40" placeholder="Smiya d salon dyalk..." />
+
+  <button class="btn-primary" id="editNameSave" type="button">Sajjel ✅</button>
+</div>
+
+<!-- SHARE SHEET -->
+<div class="sheet" id="shareSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle"></span>
+  <div class="sheet-title" id="shareSheetTitle">Sift bilan 📤</div>
+  <div class="sheet-sub" id="shareSheetSub">Copiy wla sift direct f WhatsApp</div>
+
+  <div class="share-preview" id="sharePreview"></div>
+
+  <div class="share-actions">
+    <button class="share-btn copy" id="shareCopy">📋 Copier</button>
+    <button class="share-btn wa" id="shareWa">💬 WhatsApp</button>
+  </div>
+</div>
+
+<!-- CUSTOM CATEGORY SHEET -->
+<div class="sheet" id="customCatSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle"></span>
+  <button class="sheet-close" id="customCatClose" type="button" aria-label="Close">&times;</button>
+  <div class="sheet-title" id="customCatSheetTitle">Catégorie jdida ✨</div>
+  <div class="sheet-sub" id="customCatSheetSub">Khtar emoji w smiya</div>
+
+  <div class="field-label" id="customCatEmojiLbl">Emoji (optionnel)</div>
+  <div class="emoji-grid" id="emojiGrid"></div>
+
+  <div class="field-label" id="customCatNameLbl">Smiya</div>
+  <input class="text-input" id="customCatName" placeholder="ex: Lissage, Mariée..." maxlength="18" />
+
+  <button class="btn-primary" id="customCatSave" type="button">Zid ✅</button>
+</div>
+
+<!-- MANAGE DEFAULT CATS SHEET -->
+<div class="sheet" id="manageCatsSheet" role="dialog" aria-modal="true">
+  <span class="sheet-handle"></span>
+  <button class="sheet-close" id="manageCatsClose" type="button" aria-label="Close">&times;</button>
+  <div class="sheet-title" id="manageCatsSheetTitle">Catégories par défaut</div>
+  <div class="sheet-sub" id="manageCatsSheetSub">Masque celles que tu n'utilises pas</div>
+  <div id="manageCatsList" style="margin-top:16px"></div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span id="toastIcon">✅</span><span id="toastMsg">Kolchi mzian!</span><button class="toast-action" id="toastAction" style="display:none" type="button"></button></div>
+
+<script>
+// ==================== SUPABASE ====================
+const SUPA_URL = 'https://bqabzorsttoykghgdppf.supabase.co';
+const SUPA_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImJxYWJ6b3JzdHRveWtnaGdkcHBmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzY2NzczNjcsImV4cCI6MjA5MjI1MzM2N30._s-j-vpXK1x47BAw0y2oaVhGBjUHGvx4BQ7iJY0YEps';
+const sb = window.supabase.createClient(SUPA_URL, SUPA_KEY);
+
+// Replace local uuid() with proper UUID for Supabase compatibility
+function uuidv4() {
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, c => {
+    const r = Math.random() * 16 | 0;
+    return (c === 'x' ? r : (r & 0x3 | 0x8)).toString(16);
+  });
+}
+
+// ── Sync: fetch all data from Supabase → overwrite state + localStorage ──
+async function syncFromSupabase() {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+
+    const uid = session.user.id;
+
+    // Fetch merchant profile (salon name + goal)
+    const { data: merchant } = await sb.from('merchants').select('salon_name, goal_daily').eq('id', uid).single();
+    if (merchant) {
+      if (merchant.salon_name) { state.salon = merchant.salon_name; save(K.salon, state.salon); }
+      if (merchant.goal_daily) { state.goal = merchant.goal_daily; save(K.goal, String(state.goal)); }
+    }
+
+    // Fetch transactions (income)
+    const { data: txRows } = await sb.from('transactions')
+      .select('id, amount, note, category, date, created_at')
+      .eq('merchant_id', uid)
+      .order('created_at', { ascending: false });
+
+    // Fetch expenses
+    const { data: expRows } = await sb.from('expenses')
+      .select('id, amount, note, category, date, created_at')
+      .eq('merchant_id', uid)
+      .order('created_at', { ascending: false });
+
+    const merged = [
+      ...(txRows || []).map(r => ({
+        id: r.id,
+        type: 'income',
+        amount: parseFloat(r.amount),
+        name: r.note || r.category || 'Khadma',
+        cat: r.category || 'other_in',
+        date: r.date,
+        ts: new Date(r.created_at).getTime(),
+      })),
+      ...(expRows || []).map(r => ({
+        id: r.id,
+        type: 'expense',
+        amount: parseFloat(r.amount),
+        name: r.note || r.category || 'Masrouf',
+        cat: r.category || 'other_ex',
+        date: r.date,
+        ts: new Date(r.created_at).getTime(),
+      })),
+    ].sort((a, b) => b.ts - a.ts);
+
+    state.tx = merged;
+    save(K.tx, state.tx);
+    renderAll();
+  } catch (e) {
+    console.warn('Sync failed, working offline:', e);
+  }
+}
+
+// ── Save a transaction entry to Supabase ──
+async function saveTxToSupabase(entry) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return entry;
+    const uid = session.user.id;
+
+    if (entry.type === 'income') {
+      const { data, error } = await sb.from('transactions').insert({
+        id: entry.id,
+        merchant_id: uid,
+        amount: entry.amount,
+        note: entry.name,
+        category: entry.cat,
+        date: entry.date,
+        source: 'manual',
+      }).select().single();
+      if (error) console.warn('TX save error:', error);
+    } else {
+      const { data, error } = await sb.from('expenses').insert({
+        id: entry.id,
+        merchant_id: uid,
+        amount: entry.amount,
+        note: entry.name,
+        category: entry.cat,
+        date: entry.date,
+      }).select().single();
+      if (error) console.warn('Expense save error:', error);
+    }
+  } catch (e) {
+    console.warn('saveTx offline:', e);
+  }
+  return entry;
+}
+
+// ── Update a transaction in Supabase ──
+async function updateTxInSupabase(entry) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    const table = entry.type === 'income' ? 'transactions' : 'expenses';
+    const payload = entry.type === 'income'
+      ? { amount: entry.amount, note: entry.name, category: entry.cat, date: entry.date }
+      : { amount: entry.amount, note: entry.name, category: entry.cat, date: entry.date };
+    const { error } = await sb.from(table).update(payload).eq('id', entry.id);
+    if (error) console.warn('TX update error:', error);
+  } catch (e) {
+    console.warn('updateTx offline:', e);
+  }
+}
+
+// ── Delete a transaction from Supabase ──
+async function deleteTxFromSupabase(id, type) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    const table = type === 'income' ? 'transactions' : 'expenses';
+    const { error } = await sb.from(table).delete().eq('id', id);
+    if (error) console.warn('TX delete error:', error);
+  } catch (e) {
+    console.warn('deleteTx offline:', e);
+  }
+}
+
+// ── Update daily goal in Supabase ──
+async function updateGoalInSupabase(amount) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    await sb.from('merchants').update({ goal_daily: amount }).eq('id', session.user.id);
+  } catch (e) {
+    console.warn('updateGoal offline:', e);
+  }
+}
+
+// ── Update salon name in Supabase ──
+async function updateSalonNameInSupabase(name) {
+  try {
+    const { data: { session } } = await sb.auth.getSession();
+    if (!session) return;
+    await sb.from('merchants').update({ salon_name: name }).eq('id', session.user.id);
+  } catch (e) {
+    console.warn('updateSalonName offline:', e);
+  }
+}
+
+// ── Auth: init login overlay ──
+async function initAuth() {
+  // Supabase v2 auto-processes hash tokens from magic link on getSession()
+  const { data: { session } } = await sb.auth.getSession();
+  if (session) {
+    // Session found — either pre-existing or just processed from magic link hash
+    document.getElementById('loginOverlay').classList.add('hidden');
+    // Clean the URL hash so it doesn't show the token
+    if (window.location.hash && window.location.hash.includes('access_token')) {
+      window.history.replaceState(null, '', window.location.pathname);
+    }
+    await syncFromSupabase();
+    initWelcome();
+    renderAll();
+  } else {
+    document.getElementById('loginOverlay').classList.remove('hidden');
+  }
+}
+
+// ── Login: step 1 — send magic link ──
+document.getElementById('loginSendOtp').addEventListener('click', async () => {
+  const email = document.getElementById('loginEmail').value.trim();
+  const errEl = document.getElementById('loginError1');
+  errEl.textContent = '';
+  if (!email || !email.includes('@')) { errEl.textContent = state.lang === 'fr' ? 'Email invalide' : 'Email machi correct'; return; }
+  const btn = document.getElementById('loginSendOtp');
+  const originalBtnLabel = t('loginSendOtp');
+  btn.disabled = true; btn.textContent = state.lang === 'fr' ? 'Envoi...' : 'Kan-sifto...';
+  const { error } = await sb.auth.signInWithOtp({
+    email,
+    options: {
+      shouldCreateUser: true,
+      emailRedirectTo: 'https://hsabi-app.netlify.app'
+    }
+  });
+  btn.disabled = false; btn.textContent = originalBtnLabel;
+  if (error) { errEl.textContent = error.message; return; }
+  // Show step 2 — waiting screen (re-render via i18n so email is embedded)
+  const sub2El = document.getElementById('loginSub2');
+  const base = t('loginSub2').replace(/\n/g, '<br/>');
+  sub2El.innerHTML = base.replace(/email/i, `<b>${email}</b>`);
+  document.getElementById('loginStep1').classList.add('hidden');
+  document.getElementById('loginStep2').classList.remove('hidden');
+});
+
+// ── Login: back button ──
+document.getElementById('loginBackBtn').addEventListener('click', () => {
+  document.getElementById('loginStep2').classList.add('hidden');
+  document.getElementById('loginStep1').classList.remove('hidden');
+  document.getElementById('loginError1').textContent = '';
+});
+
+// ── Enter key on email input ──
+document.getElementById('loginEmail').addEventListener('keydown', e => {
+  if (e.key === 'Enter') document.getElementById('loginSendOtp').click();
+});
+
+// ── Skip auth (offline mode) ──
+document.getElementById('loginSkipAuth').addEventListener('click', e => {
+  e.preventDefault();
+  document.getElementById('loginOverlay').classList.add('hidden');
+  initWelcome();
+  renderAll();
+});
+
+// ── Login language toggle ──
+document.querySelectorAll('#loginLang button').forEach(b => {
+  b.addEventListener('click', () => {
+    setLang(b.dataset.lang);
+    applyI18n();
+  });
+});
+
+// ==================== STATE ====================
+const K = {
+  launched: 'hsabi_launched',
+  salon: 'hsabi_salon',
+  goal: 'hsabi_goal',
+  tx: 'hsabi_tx',
+  lang: 'hsabi_lang',
+  customCats: 'hsabi_customCats',
+  hiddenCats: 'hsabi_hiddenCats',
+  catPrices: 'hsabi_catPrices',
+};
+
+const state = {
+  salon: localStorage.getItem(K.salon) || '',
+  goal: parseInt(localStorage.getItem(K.goal) || '1200', 10),
+  tx: JSON.parse(localStorage.getItem(K.tx) || '[]'),
+  lang: localStorage.getItem(K.lang) || 'ar',
+  customCats: JSON.parse(localStorage.getItem(K.customCats) || '[]'),
+  hiddenCats: JSON.parse(localStorage.getItem(K.hiddenCats) || '[]'),
+  catPrices: JSON.parse(localStorage.getItem(K.catPrices) || '{}'),
+  activeTab: 'dar',
+  txType: 'income',
+  txCat: null,
+  txSub: null, // selected subcategory key, null if none
+  editingId: null, // id of transaction being edited, or null for add mode
+  tmpEmoji: null, // for custom cat picker
+  filterDate: null, // ISO date string or null = all
+  statsMonth: { year: new Date().getFullYear(), month: new Date().getMonth() },
+};
+
+const CUSTOM_CATS_MAX = 12;
+
+// ==================== I18N ====================
+const I18N = {
+  ar: {
+    // Welcome
+    welcomeTagline: '3rf rbhk f 30 tanya.',
+    welcomeSub: 'Bla Excel. Bla cahier. Ghir hna.',
+    welcomePh: 'Smiya d salon dyalk... ex: Casa Barber, Nails by Sara',
+    welcomeCta: 'Nbda — نبدا 🚀',
+    welcomeSkip: 'Salta hadchi',
+    welcomeLangLabel: 'Khtar luga · Choisir la langue',
+    // Login overlay
+    loginSub1: 'Dkhol b email dyalk bach tsejjel w t-sync data dyalk f kolchi device.',
+    loginEmailLabel: 'Email',
+    loginSendOtp: 'Ib3et lien 🔗',
+    loginSkip: 'Sir bla compte (offline)',
+    loginStep2Title: 'Check email dyalk',
+    loginSub2: 'B9awlak lien f email — click 3lih w l-app kat-fta7 automatiquement.\n\nCheck spam ila ma-j9itich f inbox.',
+    loginBack: '← Bdel email',
+    // Subcategories
+    subPickerLabel: 'Type de service',
+    savePriceLabel: (name) => `Sajjel had l prix l ${name}`,
+    priceHint: 'Prix msajjl — bdl ila bgiti',
+    // Greeting
+    greetMorning: 'Sbah lkhir', greetAfternoon: 'Msa lkhir', greetEvening: 'Msa lkhir',
+    greetLabel: 'Bilan dyal lyom',
+    // Hero
+    heroLabel: 'Rbe7 lyom',
+    income: 'Madkhoul', expense: 'Masrouf',
+    heroEmpty: 'Zid chi khadma bach tbda 💪',
+    heroGoalReached: '🏆 Objectif w9el! Bravo 3lik!',
+    heroNoIncome: 'Masrouf bla madkhoul — dir chi khadma!',
+    heroToGo: (x) => `Zid ${x} DH bach tosl l objectif 🔥`,
+    heroAllGood: 'Kolchi mzian ✅',
+    // Goal card
+    goalTitle: 'Objectif lyom',
+    goalTarget: 'L\'objectif:',
+    // Quick cards
+    addIncome: 'Zid Madkhoul', addIncomeSub: 'Khadma jdida',
+    addExpense: 'Zid Masrouf', addExpenseSub: 'Shra wla fatora',
+    // Sections
+    today: 'Lyom', viewAll: 'Kolchi ›',
+    // Empty states
+    emptyTodayTitle: 'Mazal ma-zditi walo',
+    emptyTodaySub: 'Zid l khadma lwla dyalk!',
+    emptyCta: '💚 Zid khadmtk l\'awla',
+    emptyFilteredTitle: 'Hnaya walo',
+    emptyFilteredSub: 'Dak nhar ma-zditi walo',
+    emptyHistorySub: 'Zid l khadma lwla dyalk!',
+    // History
+    lhsabTitle: 'Lhsab', all: 'Kolchi',
+    // Stats
+    statProfitLbl: 'Rbe7 chhar', statProfitSub: 'DH had chhar',
+    statDaysLbl: 'Jours actifs', statDaysSub: 'yam khdmti',
+    statAvgLbl: 'Moy. / jour', statAvgSub: 'DH / nhar',
+    statBestLbl: 'Meilleur jour', statBestSub: 'DH madkhoul',
+    last7days: '7 ayam lkhirin',
+    top5svc: 'Top 5 khadmat',
+    noSvcMonth: 'Mazal ma-kayna ta khadma had chhar',
+    plTimes: (n) => n > 1 ? 'marrat' : 'marra',
+    historyEntry: (n) => n > 1 ? 'khadmat' : 'khadma',
+    // Bilan banner
+    bilanBannerT: 'Sift bilan lyom',
+    bilanBannerS: 'WhatsApp wla copiy — fin briti',
+    // Settings
+    settings: 'Paramètres',
+    setLangTitle: 'Luga · Langue', setLangSub: 'Khtar luga dyalk',
+    setName: 'Smiya d salon',
+    setGoal: 'Objectif lyom', setGoalUnit: 'DH / nhar',
+    setShare: 'Sift bilan', setShareSub: 'WhatsApp wla copiy l text',
+    setReset: 'Msa7 kolchi', setResetSub: 'Kolchi ghadi ymshi',
+    footerLove: 'Made ❤️ l salon owners f Maroc',
+    // Tabs
+    tabDar: 'Dar', tabLhsab: 'Lhsab', tabStats: 'Stats', tabSet: 'Réglages',
+    // TX sheet
+    txInTitle: 'Zid Madkhoul 💚', txExTitle: 'Zid Masrouf 🔴',
+    txInSub: 'Chno drti lyom?', txExSub: 'Fach srefti?',
+    txNameLbl: 'Smiya', txCatLbl: 'Catégorie',
+    txNameOpt: '(optionnel)',
+    txDateLbl: 'Date',
+    txNamePhIn: 'ex: Coupe + balayage...', txNamePhEx: 'ex: Produits L\'Oréal...',
+    save: 'Sajjel ✅',
+    // Custom categories
+    customCatsTitle: 'Mes catégories',
+    customCatsSub: 'Khadmat khassa dyalk',
+    addCustomCat: 'Zid catégorie',
+    customCatMaxed: 'Wslat l max (12)',
+    customCatSheetTitle: 'Catégorie jdida ✨',
+    customCatSheetSub: 'Khtar emoji w smiya',
+    customCatEmojiLbl: 'Emoji',
+    customCatNameLbl: 'Smiya',
+    customCatNamePh: 'ex: Lissage, Mariée...',
+    customCatSave: 'Zid ✅',
+    tCustomAdded: 'Zdna catégorie jdida! ✨',
+    tCustomDeleted: 'Tmshat l catégorie',
+    tCustomNeedsName: 'Zid smiya',
+    confirmDelCat: 'Tmsa7 had l catégorie?',
+    manageCats: 'Khadmat l default',
+    manageCatsSub: 'Khbi lkhadmat lli ma-khtajhomch',
+    newCatBtn: 'Nouvelle',
+    emojiOptional: 'Emoji (optionnel)',
+    // Goal sheet
+    goalSheetTitle: 'Objectif lyom 🎯',
+    goalSheetSub: 'Ch7al bghiti trbe7 koul nhar?',
+    goalQuickLbl: 'Choix rapide',
+    // Share sheet
+    shareSheetTitle: 'Sift bilan 📤',
+    shareSheetSub: 'Copiy wla sift direct f WhatsApp',
+    copyBtn: '📋 Copier', waBtn: '💬 WhatsApp',
+    // Toasts
+    tAmountFirst: 'Zid l mablagh awla!',
+    tPickCat: 'Khtar catégorie!',
+    tIncomeSaved: 'Madkhoul msajjl! ✅',
+    tExpenseSaved: 'Masrouf msajjl! 🔴',
+    tGoalHit: '🏆 Objectif w9el! Bravo 3lik!',
+    tDeleted: 'Tms7at!',
+    undo: 'Rja3',
+    tRestored: 'Rj3na! ↩️',
+    tGoalChanged: 'Objectif mbeddl!',
+    tGoalTooSmall: 'Objectif sghir bzaf',
+    tCopied: 'Tcopa l bilan! 📋',
+    tNameChanged: 'Smiya mbeddla!',
+    tAllErased: 'Kolchi tmsa7. Bda men jdid!',
+    tWelcome: (x) => `Mar7aba ${x}! 🌹`,
+    tLangChanged: 'Luga tbedelt! 🌐',
+    // Confirms
+    confirmDelTx: 'Wach bghit tmshi had l khadma?',
+    confirmReset1: 'Wach bghiti tmsa7 ga3 l data? Had l khadma makaytredch.',
+    confirmReset2: 'Akher marra: sur 100%? Kolchi ghadi ymshi.',
+    promptName: 'Smiya d salon dyalk:',
+    editNameTitle: 'Smiya d salon 🏪',
+    editNameSub: 'Ash smiya d salon dyalk?',
+    editNameFieldLbl: 'Smiya',
+    editNamePh: 'Smiya d salon dyalk...',
+    saveEdits: 'Sajjel tbdilat ✅',
+    tEdited: 'Tbedlat! ✏️',
+    // Share text
+    shareTop: 'Top khadma', shareClient: 'client', shareClients: 'clients',
+    shareGoalReached: 'Objectif w9el!', shareGoal: 'Objectif',
+  },
+  fr: {
+    welcomeTagline: 'Suis tes revenus en 30 secondes.',
+    welcomeSub: 'Sans Excel. Sans cahier. Juste ici.',
+    welcomePh: 'Nom de ton salon... ex: Casa Barber, Nails by Sara',
+    welcomeCta: 'Commencer 🚀',
+    welcomeSkip: 'Passer',
+    welcomeLangLabel: 'Choisir la langue · Khtar luga',
+    // Login overlay
+    loginSub1: 'Connecte-toi avec ton email pour sauvegarder et synchroniser tes données sur tous tes appareils.',
+    loginEmailLabel: 'Email',
+    loginSendOtp: 'Envoyer le lien 🔗',
+    loginSkip: 'Continuer sans compte (hors ligne)',
+    loginStep2Title: 'Vérifie ton email',
+    loginSub2: 'On t\'a envoyé un lien — clique dessus et l\'app s\'ouvre automatiquement.\n\nVérifie tes spams si tu ne le trouves pas.',
+    loginBack: '← Changer d\'email',
+    // Subcategories
+    subPickerLabel: 'Type de prestation',
+    savePriceLabel: (name) => `Sauvegarder ce prix pour ${name}`,
+    priceHint: 'Prix enregistré — modifie si besoin',
+    greetMorning: 'Bonjour', greetAfternoon: 'Bon après-midi', greetEvening: 'Bonsoir',
+    greetLabel: 'Bilan du jour',
+    heroLabel: 'Bénéfice du jour',
+    income: 'Revenus', expense: 'Dépenses',
+    heroEmpty: 'Ajoute une entrée pour démarrer 💪',
+    heroGoalReached: '🏆 Objectif atteint ! Bravo !',
+    heroNoIncome: 'Dépenses sans revenus — ajoute un service !',
+    heroToGo: (x) => `Encore ${x} DH pour atteindre l'objectif 🔥`,
+    heroAllGood: 'Tout va bien ✅',
+    goalTitle: 'Objectif du jour',
+    goalTarget: 'Cible :',
+    addIncome: 'Ajouter revenu', addIncomeSub: 'Nouveau service',
+    addExpense: 'Ajouter dépense', addExpenseSub: 'Achat ou facture',
+    today: 'Aujourd\'hui', viewAll: 'Tout voir ›',
+    emptyTodayTitle: 'Rien ajouté aujourd\'hui',
+    emptyTodaySub: 'Ajoute ta première entrée !',
+    emptyCta: '💚 Ajouter ma première entrée',
+    emptyFilteredTitle: 'Rien ici',
+    emptyFilteredSub: 'Aucune entrée ce jour',
+    emptyHistorySub: 'Ajoute ta première entrée !',
+    lhsabTitle: 'Historique', all: 'Tout',
+    statProfitLbl: 'Bénéfice', statProfitSub: 'DH ce mois',
+    statDaysLbl: 'Jours actifs', statDaysSub: 'jours travaillés',
+    statAvgLbl: 'Moy. / jour', statAvgSub: 'DH / jour',
+    statBestLbl: 'Meilleur jour', statBestSub: 'DH de revenus',
+    last7days: '7 derniers jours',
+    top5svc: 'Top 5 services',
+    noSvcMonth: 'Aucun service ce mois',
+    plTimes: (n) => n > 1 ? 'fois' : 'fois',
+    historyEntry: (n) => n > 1 ? 'entrées' : 'entrée',
+    bilanBannerT: 'Partager le bilan',
+    bilanBannerS: 'WhatsApp ou copier — comme tu veux',
+    settings: 'Paramètres',
+    setLangTitle: 'Langue · Luga', setLangSub: 'Choisis ta langue',
+    setName: 'Nom du salon',
+    setGoal: 'Objectif quotidien', setGoalUnit: 'DH / jour',
+    setShare: 'Partager le bilan', setShareSub: 'WhatsApp ou copier le texte',
+    setReset: 'Tout effacer', setResetSub: 'Toutes les données seront supprimées',
+    footerLove: 'Fait ❤️ pour les salons du Maroc',
+    tabDar: 'Accueil', tabLhsab: 'Historique', tabStats: 'Stats', tabSet: 'Réglages',
+    txInTitle: 'Ajouter revenu 💚', txExTitle: 'Ajouter dépense 🔴',
+    txInSub: 'Qu\'as-tu fait aujourd\'hui ?', txExSub: 'Sur quoi tu as dépensé ?',
+    txNameLbl: 'Nom', txCatLbl: 'Catégorie',
+    txNameOpt: '(optionnel)',
+    txDateLbl: 'Date',
+    txNamePhIn: 'ex: Coupe + balayage...', txNamePhEx: 'ex: Produits L\'Oréal...',
+    save: 'Enregistrer ✅',
+    customCatsTitle: 'Mes catégories',
+    customCatsSub: 'Tes catégories personnalisées',
+    addCustomCat: 'Ajouter une catégorie',
+    customCatMaxed: 'Maximum atteint (12)',
+    customCatSheetTitle: 'Nouvelle catégorie ✨',
+    customCatSheetSub: 'Choisis un emoji et un nom',
+    customCatEmojiLbl: 'Emoji',
+    customCatNameLbl: 'Nom',
+    customCatNamePh: 'ex: Lissage, Mariée...',
+    customCatSave: 'Ajouter ✅',
+    tCustomAdded: 'Catégorie ajoutée ! ✨',
+    tCustomDeleted: 'Catégorie supprimée',
+    tCustomNeedsName: 'Choisis un nom',
+    confirmDelCat: 'Supprimer cette catégorie ?',
+    manageCats: 'Catégories par défaut',
+    manageCatsSub: 'Masque celles que tu n\'utilises pas',
+    newCatBtn: 'Nouvelle',
+    emojiOptional: 'Emoji (optionnel)',
+    goalSheetTitle: 'Objectif quotidien 🎯',
+    goalSheetSub: 'Combien veux-tu gagner par jour ?',
+    goalQuickLbl: 'Choix rapide',
+    shareSheetTitle: 'Partager le bilan 📤',
+    shareSheetSub: 'Copier ou envoyer direct sur WhatsApp',
+    copyBtn: '📋 Copier', waBtn: '💬 WhatsApp',
+    tAmountFirst: 'Entre le montant d\'abord !',
+    tPickCat: 'Choisis une catégorie !',
+    tIncomeSaved: 'Revenu enregistré ! ✅',
+    tExpenseSaved: 'Dépense enregistrée ! 🔴',
+    tGoalHit: '🏆 Objectif atteint ! Bravo !',
+    tDeleted: 'Supprimé !',
+    undo: 'Annuler',
+    tRestored: 'Restauré ↩️',
+    tGoalChanged: 'Objectif modifié !',
+    tGoalTooSmall: 'Objectif trop petit',
+    tCopied: 'Bilan copié ! 📋',
+    tNameChanged: 'Nom changé !',
+    tAllErased: 'Tout effacé. Nouveau départ !',
+    tWelcome: (x) => `Bienvenue ${x} ! 🌹`,
+    tLangChanged: 'Langue changée ! 🌐',
+    confirmDelTx: 'Supprimer cette entrée ?',
+    confirmReset1: 'Supprimer toutes les données ? Cette action est irréversible.',
+    confirmReset2: 'Dernière confirmation : sûr à 100 % ? Tout sera perdu.',
+    promptName: 'Nom de ton salon :',
+    editNameTitle: 'Nom du salon 🏪',
+    editNameSub: 'Quel est le nom de ton salon ?',
+    editNameFieldLbl: 'Nom',
+    editNamePh: 'Nom de ton salon...',
+    saveEdits: 'Sauver les modifications ✅',
+    tEdited: 'Modifié ! ✏️',
+    shareTop: 'Top service', shareClient: 'client', shareClients: 'clients',
+    shareGoalReached: 'Objectif atteint !', shareGoal: 'Objectif',
+  },
+};
+
+const t = (key, ...args) => {
+  const v = I18N[state.lang]?.[key] ?? I18N.ar[key];
+  return typeof v === 'function' ? v(...args) : v;
+};
+
+function setLang(lang) {
+  if (lang !== 'ar' && lang !== 'fr') lang = 'ar';
+  state.lang = lang;
+  localStorage.setItem(K.lang, lang);
+  document.documentElement.lang = lang === 'fr' ? 'fr' : 'ar';
+  applyI18n();
+  // refresh all lang toggles
+  document.querySelectorAll('#welcomeLang button, #settingsLang button, #loginLang button').forEach(b => {
+    b.classList.toggle('active', b.dataset.lang === lang);
+  });
+  renderAll();
+}
+
+function applyI18n() {
+  const set = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+  const setPh = (id, val) => { const el = document.getElementById(id); if (el) el.placeholder = val; };
+
+  // Welcome
+  set('welcomeSub', '');
+  const ws = document.getElementById('welcomeSub');
+  if (ws) ws.innerHTML = t('welcomeTagline') + '<br/>' + t('welcomeSub');
+  setPh('welcomeInput', t('welcomePh'));
+  set('welcomeStart', t('welcomeCta'));
+  set('welcomeSkip', t('welcomeSkip'));
+  set('welcomeLangLabel', t('welcomeLangLabel'));
+
+  // Login overlay
+  set('loginSub1', t('loginSub1'));
+  set('loginEmailLabel', t('loginEmailLabel'));
+  set('loginSendOtp', t('loginSendOtp'));
+  set('loginSkipAuth', t('loginSkip'));
+  set('loginStep2Title', t('loginStep2Title'));
+  const lsub2 = document.getElementById('loginSub2');
+  if (lsub2) lsub2.innerHTML = t('loginSub2').replace(/\n/g, '<br/>');
+  set('loginBackBtn', t('loginBack'));
+
+  // Header
+  set('greetLabel', t('greetLabel'));
+
+  // Hero
+  set('heroLabelTxt', t('heroLabel'));
+  set('heroIncomeLbl', t('income'));
+  set('heroExpenseLbl', t('expense'));
+
+  // Goal card
+  set('goalTitleTxt', t('goalTitle'));
+  set('goalTargetLbl', t('goalTarget'));
+
+  // Quick
+  set('quickInTitle', t('addIncome'));
+  set('quickInSub', t('addIncomeSub'));
+  set('quickExTitle', t('addExpense'));
+  set('quickExSub', t('addExpenseSub'));
+
+  // Sections
+  set('todaySecTxt', t('today'));
+  const ga = document.getElementById('gotoHistory'); if (ga) ga.textContent = t('viewAll');
+  set('lhsabSecTxt', t('lhsabTitle'));
+  const rf = document.getElementById('resetFilter'); if (rf) rf.textContent = t('all');
+
+  // Stats
+  set('statProfitLbl', t('statProfitLbl')); set('statProfitSub', t('statProfitSub'));
+  set('statDaysLbl', t('statDaysLbl')); set('statDaysSub', t('statDaysSub'));
+  set('statAvgLbl', t('statAvgLbl')); set('statAvgSub', t('statAvgSub'));
+  set('statBestLbl', t('statBestLbl')); set('statBestSub', t('statBestSub'));
+  set('chart7Title', t('last7days'));
+  set('legendIn', t('income'));
+  set('legendEx', t('expense'));
+  set('topSvcTitle', t('top5svc'));
+  set('bilanBannerT', t('bilanBannerT'));
+  set('bilanBannerS', t('bilanBannerS'));
+
+  // Settings
+  set('settingsSecTxt', t('settings'));
+  set('setLangTitle', t('setLangTitle'));
+  set('setLangSub', t('setLangSub'));
+  set('setNameTitle', t('setName'));
+  set('setGoalTitle', t('setGoal'));
+  set('setGoalUnit', t('setGoalUnit'));
+  set('setShareTitle', t('setShare'));
+  set('setShareSub', t('setShareSub'));
+  set('setResetTitle', t('setReset'));
+  set('setResetSub', t('setResetSub'));
+  set('footerLove', t('footerLove'));
+
+  // Tabs
+  set('tabLblDar', t('tabDar'));
+  set('tabLblLhsab', t('tabLhsab'));
+  set('tabLblStats', t('tabStats'));
+  set('tabLblSet', t('tabSet'));
+
+  // TX sheet toggle labels
+  set('txToggleIn', t('income'));
+  set('txToggleEx', t('expense'));
+  set('txNameLbl', t('txNameLbl'));
+  set('txNameOpt', t('txNameOpt'));
+  set('txCatLbl', t('txCatLbl'));
+  set('txDateLbl', t('txDateLbl'));
+  set('subPickerLbl', t('subPickerLabel'));
+  const txSub = document.getElementById('txSubmit');
+  if (txSub) txSub.textContent = state.editingId ? t('saveEdits') : t('save');
+
+  // Custom categories (settings + sheet)
+  set('customCatsTitle', t('customCatsTitle'));
+  set('customCatsSubTxt', t('customCatsSub'));
+  set('addCustomCatLbl', t('addCustomCat'));
+  set('manageCatsLbl', t('manageCats'));
+  set('manageCatsSub', t('manageCatsSub'));
+  set('manageCatsSheetTitle', t('manageCats'));
+  set('manageCatsSheetSub', t('manageCatsSub'));
+  set('customCatSheetTitle', t('customCatSheetTitle'));
+  set('customCatSheetSub', t('customCatSheetSub'));
+  set('customCatEmojiLbl', t('emojiOptional'));
+  set('customCatNameLbl', t('customCatNameLbl'));
+  setPh('customCatName', t('customCatNamePh'));
+  const ccs = document.getElementById('customCatSave'); if (ccs) ccs.textContent = t('customCatSave');
+
+  // Goal sheet
+  set('goalSheetTitle', t('goalSheetTitle'));
+  set('goalSheetSub', t('goalSheetSub'));
+  set('goalQuickLbl', t('goalQuickLbl'));
+  const gs = document.getElementById('goalSave'); if (gs) gs.textContent = t('save');
+
+  // Edit name sheet
+  set('editNameTitle', t('editNameTitle'));
+  set('editNameSub', t('editNameSub'));
+  set('editNameFieldLbl', t('editNameFieldLbl'));
+  setPh('editNameInput', t('editNamePh'));
+  const ens = document.getElementById('editNameSave'); if (ens) ens.textContent = t('save');
+
+  // Share sheet
+  set('shareSheetTitle', t('shareSheetTitle'));
+  set('shareSheetSub', t('shareSheetSub'));
+  const sc = document.getElementById('shareCopy'); if (sc) sc.textContent = t('copyBtn');
+  const sw = document.getElementById('shareWa'); if (sw) sw.textContent = t('waBtn');
+}
+
+// ==================== CATEGORIES ====================
+// Subcategories per income category. `name` is lang-aware: function(lang) → string.
+// Categories not listed (tip, other_in, all expenses) have no subs.
+const CAT_SUBS = {
+  coupe: [
+    { key: 'coupe_homme',  name: (l) => l === 'fr' ? 'Homme'  : 'Rajel' },
+    { key: 'coupe_femme',  name: (l) => l === 'fr' ? 'Femme'  : 'Mra' },
+    { key: 'coupe_enfant', name: (l) => l === 'fr' ? 'Enfant' : 'Drari' },
+  ],
+  couleur: [
+    { key: 'couleur_racines', name: () => 'Racines' },
+    { key: 'couleur_complet', name: () => 'Complet' },
+    { key: 'couleur_meches',  name: () => 'Mèches' },
+  ],
+  soin: [
+    { key: 'soin_lissage',  name: () => 'Lissage' },
+    { key: 'soin_keratine', name: () => 'Kératine' },
+    { key: 'soin_masque',   name: () => 'Masque' },
+  ],
+  nails: [
+    { key: 'nails_pose',         name: () => 'Pose complète' },
+    { key: 'nails_remplissage',  name: () => 'Remplissage' },
+    { key: 'nails_vernis',       name: () => 'Vernis' },
+  ],
+  makeup: [
+    { key: 'makeup_mariee',     name: (l) => l === 'fr' ? 'Mariée' : 'Aroussa' },
+    { key: 'makeup_soiree',     name: () => 'Soirée' },
+    { key: 'makeup_quotidien',  name: () => 'Quotidien' },
+  ],
+  barbe: [
+    { key: 'barbe_taille',   name: () => 'Taille' },
+    { key: 'barbe_rasage',   name: () => 'Rasage' },
+    { key: 'barbe_contour',  name: () => 'Contour' },
+  ],
+};
+function getSubs(catKey) {
+  const arr = CAT_SUBS[catKey];
+  if (!arr) return [];
+  return arr.map(s => ({ key: s.key, name: s.name(state.lang), price: state.catPrices[s.key] ?? null }));
+}
+
+const CATS = {
+  income: [
+    { key: 'coupe', em: '✂️', name: 'Coupe' },
+    { key: 'couleur', em: '🎨', name: 'Couleur' },
+    { key: 'soin', em: '💆', name: 'Soin' },
+    { key: 'nails', em: '💅', name: 'Nails' },
+    { key: 'makeup', em: '💄', name: 'Makeup' },
+    { key: 'barbe', em: '🪒', name: 'Barbe' },
+    { key: 'tip', em: '⭐', name: 'Pourboire' },
+    { key: 'other_in', em: '💰', name: 'Autre' },
+  ],
+  expense: [
+    { key: 'produits', em: '🧴', name: 'Produits' },
+    { key: 'loyer', em: '🏠', name: 'Loyer' },
+    { key: 'elec', em: '⚡', name: 'Elec.' },
+    { key: 'materiel', em: '🔧', name: 'Matériel' },
+    { key: 'transport', em: '🚌', name: 'Transport' },
+    { key: 'salaire', em: '👩', name: 'Salaire' },
+    { key: 'pub', em: '📱', name: 'Pub' },
+    { key: 'other_ex', em: '📦', name: 'Autre' },
+  ],
+};
+const catIndex = {};
+function rebuildCatIndex() {
+  Object.keys(catIndex).forEach(k => delete catIndex[k]);
+  [...CATS.income, ...CATS.expense, ...state.customCats].forEach(c => catIndex[c.key] = c);
+}
+// Returns the list of categories shown in the picker for the given type.
+// Customs slot in BEFORE the "Autre" bucket on the income side.
+function getCats(type) {
+  const hidden = state.hiddenCats;
+  if (type !== 'income') return CATS.expense.filter(c => !hidden.includes(c.key));
+  const regular = CATS.income.filter(c => c.key !== 'other_in' && !hidden.includes(c.key));
+  const other = CATS.income.find(c => c.key === 'other_in');
+  const otherArr = other && !hidden.includes(other.key) ? [other] : [];
+  return [...regular, ...state.customCats, ...otherArr];
+}
+rebuildCatIndex();
+
+const EMOJI_POOL = ['💎','🌸','🌿','✨','👰','🎭','🎀','💐','🕯️','🛁','🎨','💈','🌹','🪞','🧖','👗','👠','💇','🧴','🪒','💍','🎩','👑','🩰'];
+
+const PLACEHOLDERS = {
+  income: ['ex: Coupe + balayage...', 'ex: Lissage brésilien...', 'ex: Couleur + soin...', 'ex: Pose ongles...'],
+  expense: ['ex: Produits L\'Oréal...', 'ex: Loyer du mois...', 'ex: Facture électricité...', 'ex: Matériel coiffure...'],
+};
+
+const MONTHS_DARIJA = ['Janvier', 'Février', 'Mars', 'Avril', 'Mai', 'Juin', 'Juillet', 'Août', 'Septembre', 'Octobre', 'Novembre', 'Décembre'];
+const DOW_FR = ['Dim', 'Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
+const DOW_SHORT = ['Di', 'Lu', 'Ma', 'Me', 'Je', 'Ve', 'Sa'];
+
+// ==================== HELPERS ====================
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const save = (k, v) => localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v));
+const fmt = n => Math.round(n).toLocaleString('fr-FR').replace(/,/g, ' ').replace(/\u202F/g, ' ');
+const toIso = d => {
+  const dt = new Date(d);
+  const y = dt.getFullYear();
+  const m = String(dt.getMonth() + 1).padStart(2, '0');
+  const dd = String(dt.getDate()).padStart(2, '0');
+  return `${y}-${m}-${dd}`;
+};
+const todayIso = () => toIso(new Date());
+const now = () => Date.now();
+const uuid = () => uuidv4();
+
+function greetingFor() {
+  const h = new Date().getHours();
+  const name = state.salon ? `, ${state.salon}` : '';
+  if (h < 12) return { msg: `${t('greetMorning')}${name}!`, icon: '🌅' };
+  if (h < 18) return { msg: `${t('greetAfternoon')}${name}!`, icon: '☀️' };
+  return { msg: `${t('greetEvening')}${name}!`, icon: '🌙' };
+}
+
+function countUp(el, target, duration = 400) {
+  const start = parseFloat(el.dataset.val || '0') || 0;
+  const t0 = performance.now();
+  const step = (t) => {
+    const p = Math.min(1, (t - t0) / duration);
+    const eased = 1 - Math.pow(1 - p, 3);
+    const v = start + (target - start) * eased;
+    el.textContent = fmt(v);
+    if (p < 1) requestAnimationFrame(step);
+    else { el.dataset.val = target; el.textContent = fmt(target); }
+  };
+  requestAnimationFrame(step);
+}
+
+function toast(msg, icon = '✅', err = false, action = null) {
+  const el = $('#toast');
+  const btn = $('#toastAction');
+  $('#toastMsg').textContent = msg;
+  $('#toastIcon').textContent = icon;
+  el.classList.toggle('error', !!err);
+
+  if (action && action.label && typeof action.handler === 'function') {
+    btn.textContent = action.label;
+    btn.style.display = '';
+    btn.onclick = (e) => {
+      e.stopPropagation();
+      clearTimeout(toast._t);
+      el.classList.remove('show');
+      btn.onclick = null;
+      action.handler();
+    };
+  } else {
+    btn.style.display = 'none';
+    btn.onclick = null;
+  }
+
+  el.classList.add('show');
+  clearTimeout(toast._t);
+  const duration = action ? 5000 : 2200;
+  toast._t = setTimeout(() => {
+    el.classList.remove('show');
+    btn.onclick = null;
+    if (action && typeof action.onExpire === 'function') action.onExpire();
+  }, duration);
+}
+
+// ==================== RENDER: DAR ====================
+function renderHeader() {
+  const g = greetingFor();
+  $('#greet').innerHTML = `${g.msg} <span class="wave">${g.icon}</span>`;
+}
+
+function todayStats() {
+  const today = todayIso();
+  const todayTx = state.tx.filter(t => t.date === today);
+  const income = todayTx.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+  const expense = todayTx.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+  return { income, expense, profit: income - expense, count: todayTx.length, list: todayTx };
+}
+
+function renderHero() {
+  const s = todayStats();
+  countUp($('#heroAmount'), s.profit);
+  countUp($('#heroIncome'), s.income);
+  countUp($('#heroExpense'), s.expense);
+
+  const pct = state.goal > 0 ? (s.income / state.goal) : 0;
+  let sub;
+  if (s.count === 0) sub = t('heroEmpty');
+  else if (s.income >= state.goal && state.goal > 0) sub = t('heroGoalReached');
+  else if (s.income > 0) {
+    const rem = Math.max(0, state.goal - s.income);
+    sub = rem > 0 ? t('heroToGo', fmt(rem)) : t('heroAllGood');
+  } else sub = t('heroNoIncome');
+  $('#heroSub').textContent = sub;
+}
+
+function renderGoal() {
+  const s = todayStats();
+  const pct = state.goal > 0 ? Math.min(100, (s.income / state.goal) * 100) : 0;
+  $('#goalFill').style.width = pct + '%';
+  $('#goalPct').textContent = Math.round(pct) + '%';
+  $('#goalCurrent').textContent = fmt(s.income);
+  $('#goalTarget').textContent = fmt(state.goal);
+}
+
+function renderTodayList() {
+  const list = todayStats().list.slice().sort((a, b) => b.ts - a.ts);
+  const el = $('#todayList');
+  if (list.length === 0) {
+    el.innerHTML = `
+      <div class="empty">
+        <div class="empty-art">
+          <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+            <circle cx="35" cy="35" r="32" fill="#FFF8E8" stroke="#EDE8DF"/>
+            <path d="M22 30 L35 20 L48 30 L48 48 L22 48 Z" fill="#FFFFFF" stroke="#C4973A" stroke-width="1.5"/>
+            <rect x="31" y="36" width="8" height="12" fill="#C4973A"/>
+            <path d="M22 30 L35 20 L48 30" stroke="#C4973A" stroke-width="1.5"/>
+            <text x="35" y="16" text-anchor="middle" font-size="12">✂️</text>
+          </svg>
+        </div>
+        <div class="empty-title">${t('emptyTodayTitle')}</div>
+        <div class="empty-sub">${t('emptyTodaySub')}</div>
+        <button class="btn-primary" id="emptyAddBtn" style="max-width:260px;margin:18px auto 0;">${t('emptyCta')}</button>
+      </div>`;
+    setTimeout(() => {
+      const b = document.getElementById('emptyAddBtn');
+      if (b) b.addEventListener('click', () => openTxSheet('income'));
+    }, 0);
+    return;
+  }
+  el.className = 'tx-list';
+  el.innerHTML = list.map(renderTxRow).join('');
+  attachSwipe(el);
+}
+
+function catEmoji(cat) {
+  if (cat.em) return cat.em;
+  if (cat.color) return `<span class="color-circle" style="background:${cat.color}"></span>`;
+  return '💰';
+}
+
+function renderTxRow(t) {
+  const cat = catIndex[t.cat] || { em: '💰', name: 'Autre' };
+  const d = new Date(t.ts);
+  const time = `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+  const sign = t.type === 'income' ? '+' : '−';
+  return `
+    <div class="tx-row" data-id="${t.id}">
+      <div class="delete-bg">Tm7 🗑️</div>
+      <div class="tx-item ${t.type}">
+        <div class="tx-icon ${t.type === 'income' ? 'in' : 'ex'}">${catEmoji(cat)}</div>
+        <div class="tx-main">
+          <div class="tx-name">${escapeHtml(t.name || cat.name)}</div>
+          <div class="tx-meta"><span class="tx-cat-chip">${cat.name}</span><span>${time}</span></div>
+        </div>
+        <div class="tx-amount ${t.type === 'income' ? 'in' : 'ex'}">${sign}${fmt(t.amount)}</div>
+      </div>
+    </div>`;
+}
+
+function escapeHtml(s) {
+  return String(s || '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+// ==================== SWIPE TO DELETE ====================
+function attachSwipe(container) {
+  $$('.tx-row', container).forEach(row => {
+    const item = $('.tx-item', row);
+    let startX = 0, startY = 0, curX = 0;
+    let maxAbsDx = 0, maxAbsDy = 0;
+    let dragging = false, open = false;
+    const THRESHOLD = 80;
+    const TAP_MAX_MOVE = 8;
+
+    const onStart = e => {
+      const pt = e.touches ? e.touches[0] : e;
+      startX = pt.clientX;
+      startY = pt.clientY;
+      curX = 0;
+      maxAbsDx = 0;
+      maxAbsDy = 0;
+      dragging = true;
+      item.style.transition = 'none';
+    };
+    const onMove = e => {
+      if (!dragging) return;
+      const pt = e.touches ? e.touches[0] : e;
+      const dx = pt.clientX - startX;
+      const dy = pt.clientY - startY;
+      if (Math.abs(dx) > maxAbsDx) maxAbsDx = Math.abs(dx);
+      if (Math.abs(dy) > maxAbsDy) maxAbsDy = Math.abs(dy);
+      curX = dx + (open ? -THRESHOLD : 0);
+      curX = Math.max(-140, Math.min(10, curX));
+      item.style.transform = `translateX(${curX}px)`;
+    };
+    const onEnd = () => {
+      if (!dragging) return;
+      dragging = false;
+      item.style.transition = '';
+
+      // Tap detection: movement stayed within TAP_MAX_MOVE on both axes
+      if (maxAbsDx < TAP_MAX_MOVE && maxAbsDy < TAP_MAX_MOVE) {
+        if (open) {
+          // Tap while swipe-open → close the swipe, don't edit
+          item.style.transform = '';
+          open = false;
+          return;
+        }
+        // Tap on closed row → open edit sheet
+        const id = row.dataset.id;
+        if (id) openEditTxSheet(id);
+        return;
+      }
+
+      // Otherwise treat as swipe gesture
+      if (curX < -THRESHOLD / 1.2) {
+        item.style.transform = `translateX(-${THRESHOLD}px)`;
+        open = true;
+      } else {
+        item.style.transform = '';
+        open = false;
+      }
+    };
+
+    item.addEventListener('touchstart', onStart, { passive: true });
+    item.addEventListener('touchmove', onMove, { passive: true });
+    item.addEventListener('touchend', onEnd);
+
+    item.addEventListener('mousedown', onStart);
+    item.addEventListener('mousemove', e => { if (e.buttons) onMove(e); });
+    item.addEventListener('mouseup', onEnd);
+    item.addEventListener('mouseleave', () => { if (dragging) onEnd(); });
+
+    row.querySelector('.delete-bg').addEventListener('click', () => {
+      const id = row.dataset.id;
+      const idx = state.tx.findIndex(x => x.id === id);
+      if (idx === -1) return;
+      const removed = state.tx[idx];
+      state.tx.splice(idx, 1);
+      save(K.tx, state.tx);
+      renderAll();
+      // Show undo toast — 5s window before permanent delete
+      let deleteTimer = setTimeout(() => {
+        deleteTxFromSupabase(removed.id, removed.type); // only delete after undo window
+      }, 5200);
+      toast(t('tDeleted'), '🗑️', false, {
+        label: t('undo'),
+        handler: () => {
+          clearTimeout(deleteTimer);
+          // Restore at original position if still valid, else append
+          const pos = Math.min(idx, state.tx.length);
+          state.tx.splice(pos, 0, removed);
+          save(K.tx, state.tx);
+          renderAll();
+          toast(t('tRestored'), '↩️');
+        }
+      });
+    });
+  });
+}
+
+// ==================== RENDER: LHSAB ====================
+function renderCal() {
+  const strip = $('#calStrip');
+  const days = [];
+  const now = new Date();
+  for (let i = 29; i >= 0; i--) {
+    const d = new Date(now);
+    d.setDate(now.getDate() - i);
+    days.push(d);
+  }
+  const todayI = todayIso();
+  strip.innerHTML = days.map(d => {
+    const iso = toIso(d);
+    const has = state.tx.some(t => t.date === iso);
+    const isToday = iso === todayI;
+    const isSel = state.filterDate === iso;
+    return `<button class="cal-pill ${isToday ? 'today' : ''} ${isSel ? 'selected' : ''}" data-d="${iso}">
+      <div class="dow">${DOW_SHORT[d.getDay()]}</div>
+      <div class="dnum">${d.getDate()}</div>
+      ${has ? '<span class="dot"></span>' : ''}
+    </button>`;
+  }).join('');
+  // Scroll today into view
+  requestAnimationFrame(() => {
+    const t = $('.cal-pill.today', strip);
+    if (t) strip.scrollLeft = t.offsetLeft - strip.clientWidth + t.offsetWidth + 20;
+  });
+  $$('.cal-pill', strip).forEach(p => {
+    p.addEventListener('click', () => {
+      state.filterDate = state.filterDate === p.dataset.d ? null : p.dataset.d;
+      renderCal();
+      renderHistoryList();
+    });
+  });
+}
+
+function renderHistoryList() {
+  const el = $('#historyList');
+  let list = state.tx.slice();
+  if (state.filterDate) list = list.filter(t => t.date === state.filterDate);
+  list.sort((a, b) => b.ts - a.ts);
+
+  if (list.length === 0) {
+    el.innerHTML = `
+      <div class="empty">
+        <div class="empty-art">
+          <svg width="70" height="70" viewBox="0 0 70 70" fill="none">
+            <rect x="12" y="18" width="46" height="40" rx="4" fill="#FFFFFF" stroke="#C4973A" stroke-width="1.5"/>
+            <path d="M12 30 L58 30" stroke="#C4973A" stroke-width="1.5"/>
+            <circle cx="22" cy="24" r="2" fill="#C4973A"/>
+            <circle cx="48" cy="24" r="2" fill="#C4973A"/>
+            <path d="M22 42h26M22 48h18" stroke="#EDE8DF" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="empty-title">${t('emptyFilteredTitle')}</div>
+        <div class="empty-sub">${state.filterDate ? t('emptyFilteredSub') : t('emptyHistorySub')}</div>
+      </div>`;
+    return;
+  }
+
+  // Group by date
+  const groups = {};
+  list.forEach(t => { (groups[t.date] = groups[t.date] || []).push(t); });
+  const dates = Object.keys(groups).sort().reverse();
+  el.innerHTML = dates.map(date => {
+    const d = new Date(date + 'T00:00:00');
+    const items = groups[date];
+    const income = items.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+    const expense = items.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+    const profit = income - expense;
+    const label = `${DOW_FR[d.getDay()]} ${d.getDate()} ${MONTHS_DARIJA[d.getMonth()]}`;
+    return `
+      <div class="date-group">
+        <div class="date-group-head">
+          <div class="date-group-title">${label} <span>${items.length} ${t('historyEntry', items.length)}</span></div>
+          <div class="date-group-profit">${profit >= 0 ? '+' : ''}${fmt(profit)} DH</div>
+        </div>
+        <div class="tx-list">
+          ${items.map(renderTxRow).join('')}
+        </div>
+      </div>`;
+  }).join('');
+  attachSwipe(el);
+}
+
+// ==================== RENDER: STATS ====================
+function renderStats() {
+  const y = state.statsMonth.year, m = state.statsMonth.month;
+  const curY = new Date().getFullYear(), curM = new Date().getMonth();
+  const isCurrent = y === curY && m === curM;
+  $('#statsMonth').textContent = `${MONTHS_DARIJA[m]} ${y}`;
+
+  // Enable/disable nav buttons
+  const nextBtn = $('#statsNext');
+  const prevBtn = $('#statsPrev');
+  if (nextBtn) nextBtn.disabled = isCurrent;
+  // Limit to 12 months back
+  if (prevBtn) {
+    const minDate = new Date(curY, curM - 12, 1);
+    const viewDate = new Date(y, m, 1);
+    prevBtn.disabled = viewDate <= minDate;
+  }
+
+  const monthTx = state.tx.filter(t => {
+    const d = new Date(t.date + 'T00:00:00');
+    return d.getFullYear() === y && d.getMonth() === m;
+  });
+
+  const byDay = {};
+  monthTx.forEach(t => {
+    if (!byDay[t.date]) byDay[t.date] = { in: 0, ex: 0 };
+    if (t.type === 'income') byDay[t.date].in += t.amount;
+    else byDay[t.date].ex += t.amount;
+  });
+
+  const days = Object.keys(byDay);
+  const profits = days.map(d => byDay[d].in - byDay[d].ex);
+  const revenues = days.map(d => byDay[d].in);
+  const totalProfit = profits.reduce((s, v) => s + v, 0);
+  const activeDays = days.filter(d => byDay[d].in > 0 || byDay[d].ex > 0).length;
+  const avg = activeDays ? totalProfit / activeDays : 0;
+  const best = revenues.length ? Math.max(...revenues) : 0;
+
+  countUp($('#statProfit'), totalProfit);
+  countUp($('#statDays'), activeDays, 300);
+  countUp($('#statAvg'), avg);
+  countUp($('#statBest'), Math.max(0, best));
+
+  // Chart — last 7 days
+  const chart = $('#chart');
+  const last7 = [];
+  for (let i = 6; i >= 0; i--) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const iso = toIso(d);
+    const stat = byDay[iso] || state.tx.filter(t => t.date === iso).reduce((a, t) => {
+      if (t.type === 'income') a.in += t.amount; else a.ex += t.amount; return a;
+    }, { in: 0, ex: 0 });
+    last7.push({ d, iso, in: stat.in, ex: stat.ex });
+  }
+  const max = Math.max(1, ...last7.flatMap(x => [x.in, x.ex]));
+  const todayI = todayIso();
+  chart.innerHTML = last7.map(x => {
+    const isT = x.iso === todayI;
+    const hIn = Math.max(3, (x.in / max) * 110);
+    const hEx = Math.max(3, (x.ex / max) * 110);
+    return `
+      <div class="chart-day ${isT ? 'today' : ''}">
+        <div class="chart-bars">
+          <div class="chart-bar in" style="height:${x.in > 0 ? hIn : 3}px; opacity:${x.in > 0 ? 1 : 0.25}"></div>
+          <div class="chart-bar ex" style="height:${x.ex > 0 ? hEx : 3}px; opacity:${x.ex > 0 ? 1 : 0.25}"></div>
+        </div>
+        <div class="chart-label">${DOW_SHORT[x.d.getDay()]}</div>
+      </div>`;
+  }).join('');
+
+  // Top services
+  const services = {};
+  monthTx.filter(t => t.type === 'income').forEach(t => {
+    const k = t.cat;
+    if (!services[k]) services[k] = { total: 0, count: 0 };
+    services[k].total += t.amount;
+    services[k].count++;
+  });
+  const ranked = Object.entries(services).sort((a, b) => b[1].total - a[1].total).slice(0, 5);
+  const topEl = $('#topServices');
+  if (ranked.length === 0) {
+    topEl.innerHTML = `<div style="padding:10px 4px;color:var(--text-2);font-size:13px;font-weight:500">${t('noSvcMonth')}</div>`;
+  } else {
+    const maxRev = ranked[0][1].total;
+    topEl.innerHTML = ranked.map(([k, v], i) => {
+      const cat = catIndex[k] || { em: '💰', name: 'Autre' };
+      const pct = (v.total / maxRev) * 100;
+      return `
+        <div class="svc-row">
+          <div class="svc-rank">${i + 1}</div>
+          <div class="svc-main">
+            <div class="svc-name">${catEmoji(cat)} ${cat.name}</div>
+            <div class="svc-bar"><div class="svc-bar-fill" style="width:${pct}%"></div></div>
+            <div class="svc-meta">${v.count} ${t('plTimes', v.count)}</div>
+          </div>
+          <div class="svc-amt">${fmt(v.total)}</div>
+        </div>`;
+    }).join('');
+  }
+}
+
+// ==================== RENDER: SETTINGS ====================
+function renderSettings() {
+  $('#settingName').textContent = state.salon || 'Ma kayn walo';
+  $('#settingGoal').textContent = fmt(state.goal);
+}
+
+// ==================== RENDER ALL ====================
+function renderAll() {
+  renderHeader();
+  renderHero();
+  renderGoal();
+  renderTodayList();
+  renderCal();
+  renderHistoryList();
+  renderStats();
+  renderSettings();
+  renderCustomCats();
+}
+
+// ==================== TABS ====================
+function switchTab(name) {
+  state.activeTab = name;
+  $$('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  $$('.tab-content').forEach(c => c.classList.toggle('tab-hidden', c.id !== 'tab-' + name));
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+$$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.dataset.tab)));
+$('#gotoHistory').addEventListener('click', () => switchTab('lhsab'));
+$('#resetFilter').addEventListener('click', () => { state.filterDate = null; renderCal(); renderHistoryList(); });
+
+// ==================== STATS NAV ====================
+$('#statsPrev').addEventListener('click', () => {
+  if ($('#statsPrev').disabled) return;
+  let { year, month } = state.statsMonth;
+  month -= 1;
+  if (month < 0) { month = 11; year -= 1; }
+  state.statsMonth = { year, month };
+  renderStats();
+});
+$('#statsNext').addEventListener('click', () => {
+  if ($('#statsNext').disabled) return;
+  let { year, month } = state.statsMonth;
+  month += 1;
+  if (month > 11) { month = 0; year += 1; }
+  // Don't go past current month
+  const curY = new Date().getFullYear(), curM = new Date().getMonth();
+  if (year > curY || (year === curY && month > curM)) return;
+  state.statsMonth = { year, month };
+  renderStats();
+});
+
+// ==================== SHEETS ====================
+function openSheet(id) {
+  $('#scrim').classList.add('open');
+  $('#' + id).classList.add('open');
+}
+function closeSheets() {
+  $('#scrim').classList.remove('open');
+  $$('.sheet').forEach(s => s.classList.remove('open'));
+  document.documentElement.style.setProperty('--kb', '0px');
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  state.editingId = null; // revert to add mode on next open
+  state.txSub = null;
+}
+$('#scrim').addEventListener('click', closeSheets);
+
+// ==================== ADD TX ====================
+function openTxSheet(type) {
+  state.editingId = null;       // always reset to add mode
+  state.txType = type;
+  state.txCat = null;
+  state.txSub = null;
+  $('#txAmount').value = '';
+  $('#txName').value = '';
+  $('#txSubmit').textContent = t('save');
+  $('#txName').placeholder = type === 'income' ? t('txNamePhIn') : t('txNamePhEx');
+  // Date picker: default today, min = 90 days ago, max = today
+  const dateInput = $('#txDate');
+  const today = todayIso();
+  const ninetyAgo = new Date();
+  ninetyAgo.setDate(ninetyAgo.getDate() - 90);
+  dateInput.max = today;
+  dateInput.min = toIso(ninetyAgo);
+  dateInput.value = today;
+  renderTypeToggle();
+  renderCatGrid();
+  renderSubPicker();
+  updateTxTitle();
+  openSheet('txSheet');
+  setTimeout(() => $('#txAmount').focus(), 300);
+}
+
+// Close button wiring for the add-transaction sheet
+$('#txSheetClose').addEventListener('click', closeSheets);
+
+// Open the tx sheet in EDIT mode for an existing entry
+function openEditTxSheet(id) {
+  const entry = state.tx.find(x => x.id === id);
+  if (!entry) return;
+  state.editingId = id;
+  state.txType = entry.type;
+  state.txCat = entry.cat;
+  state.txSub = entry.sub || null;
+  $('#txAmount').value = entry.amount;
+  $('#txName').value = entry.name || '';
+  $('#txName').placeholder = entry.type === 'income' ? t('txNamePhIn') : t('txNamePhEx');
+  // Date picker: same range rules as add mode; value = entry.date (may be >90d old but we allow reading)
+  const dateInput = $('#txDate');
+  const today = todayIso();
+  const ninetyAgo = new Date(); ninetyAgo.setDate(ninetyAgo.getDate() - 90);
+  dateInput.max = today;
+  dateInput.min = toIso(ninetyAgo);
+  dateInput.value = entry.date;
+  renderTypeToggle();
+  renderCatGrid();
+  renderSubPicker();
+  updateTxTitle();
+  $('#txSubmit').textContent = t('saveEdits');
+  openSheet('txSheet');
+  setTimeout(() => $('#txAmount').focus(), 300);
+}
+
+function renderTypeToggle() {
+  $$('.type-toggle button').forEach(b => {
+    const active = b.dataset.type === state.txType;
+    b.classList.toggle('active', active);
+  });
+}
+
+function renderCatGrid() {
+  const grid = $('#catGrid');
+  const cats = getCats(state.txType);
+  grid.innerHTML = cats.map(c => `
+    <button class="cat-btn ${state.txCat === c.key ? 'selected' : ''}" data-k="${c.key}" type="button">
+      <div class="em">${catEmoji(c)}</div>
+      <div class="name">${escapeHtml(c.name)}</div>
+    </button>
+  `).join('') + `
+    <button class="cat-btn cat-add-new" type="button" id="catAddNewBtn">
+      <div class="em">➕</div>
+      <div class="name">${t('newCatBtn')}</div>
+    </button>`;
+  $$('.cat-btn:not(.cat-add-new)', grid).forEach(b => {
+    b.addEventListener('click', () => {
+      if (state.txCat !== b.dataset.k) state.txSub = null; // reset sub when category changes
+      state.txCat = b.dataset.k;
+      renderCatGrid();
+      renderSubPicker();
+    });
+  });
+  const addNewBtn = $('#catAddNewBtn');
+  if (addNewBtn) addNewBtn.addEventListener('click', () => openCustomCatSheetFromTx());
+}
+
+function renderSubPicker() {
+  const wrap = $('#subPickerWrap');
+  const picker = $('#subPicker');
+  const hint = $('#priceHint');
+  const saveRow = $('#savePriceRow');
+  const saveLbl = $('#savePriceLbl');
+  const saveCheck = $('#savePriceCheck');
+  $('#subPickerLbl').textContent = t('subPickerLabel');
+
+  const subs = state.txType === 'income' ? getSubs(state.txCat) : [];
+  if (!state.txCat || subs.length === 0) {
+    wrap.style.display = 'none';
+    hint.style.display = 'none';
+    saveRow.style.display = 'none';
+    return;
+  }
+  wrap.style.display = '';
+  picker.innerHTML = subs.map(s => `
+    <button class="sub-pill ${state.txSub === s.key ? 'selected' : ''}" data-sk="${s.key}" type="button">
+      ${escapeHtml(s.name)}${s.price != null ? ` · ${fmt(s.price)} DH` : ''}
+    </button>
+  `).join('');
+  picker.querySelectorAll('.sub-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      const key = b.dataset.sk;
+      state.txSub = state.txSub === key ? null : key;
+      // Auto-fill amount if a saved price exists and user hasn't typed one
+      const selected = subs.find(s => s.key === state.txSub);
+      if (selected && selected.price != null) {
+        $('#txAmount').value = String(selected.price);
+      }
+      renderSubPicker();
+    });
+  });
+
+  // Price hint + save checkbox — only when a sub is selected
+  if (state.txSub) {
+    const selected = subs.find(s => s.key === state.txSub);
+    const hasSavedPrice = selected && selected.price != null;
+    if (hasSavedPrice) {
+      hint.textContent = t('priceHint');
+      hint.style.display = '';
+    } else {
+      hint.style.display = 'none';
+    }
+    saveRow.style.display = '';
+    saveLbl.textContent = t('savePriceLabel', selected ? selected.name : '');
+    saveCheck.checked = hasSavedPrice; // default checked if price already saved
+  } else {
+    hint.style.display = 'none';
+    saveRow.style.display = 'none';
+  }
+}
+
+function updateTxTitle() {
+  const isIn = state.txType === 'income';
+  $('#txTitle').textContent = isIn ? t('txInTitle') : t('txExTitle');
+  $('#txSub').textContent = isIn ? t('txInSub') : t('txExSub');
+}
+
+$$('.type-toggle button').forEach(b => {
+  b.addEventListener('click', () => {
+    state.txType = b.dataset.type;
+    state.txCat = null;
+    state.txSub = null;
+    $('#txName').placeholder = state.txType === 'income' ? t('txNamePhIn') : t('txNamePhEx');
+    renderTypeToggle();
+    renderCatGrid();
+    renderSubPicker();
+    updateTxTitle();
+  });
+});
+
+$$('[data-add]').forEach(b => b.addEventListener('click', () => openTxSheet(b.dataset.add)));
+
+$('#txAmount').addEventListener('input', e => {
+  // Allow digits and one decimal
+  e.target.value = e.target.value.replace(/[^\d.]/g, '').replace(/(\..*)\./g, '$1');
+});
+
+$('#txSubmit').addEventListener('click', () => {
+  const amount = parseFloat($('#txAmount').value || '0');
+  const name = $('#txName').value.trim();
+  if (!amount || amount <= 0) { toast(t('tAmountFirst'), '⚠️', true); $('#txAmount').focus(); return; }
+  // Category is optional — silently fall back to the "Autre" bucket for this type.
+  const fallbackCatKey = state.txType === 'income' ? 'other_in' : 'other_ex';
+  const catKey = state.txCat || fallbackCatKey;
+
+  // Persist subcategory default price if the user checked the box
+  const subKey = state.txSub || null;
+  if (subKey) {
+    const saveCheck = document.getElementById('savePriceCheck');
+    if (saveCheck && saveCheck.checked) {
+      state.catPrices[subKey] = amount;
+      save(K.catPrices, state.catPrices);
+    }
+    // If unchecked AND a price was previously saved: leave it as-is (do not delete).
+  }
+
+  // Date picker: validate within [today-90, today]
+  const chosenDate = ($('#txDate').value || todayIso());
+  const today = todayIso();
+  const ninetyAgo = new Date(); ninetyAgo.setDate(ninetyAgo.getDate() - 90);
+  const minDate = toIso(ninetyAgo);
+  const safeDate = (chosenDate > today || chosenDate < minDate) ? today : chosenDate;
+  // If the user picked a past date, stamp the ts at noon of that day so
+  // the entry lands inside the correct day group in Lhsab rather than today.
+  const isBackdated = safeDate !== today;
+  const ts = isBackdated
+    ? new Date(safeDate + 'T12:00:00').getTime()
+    : now();
+
+  // EDIT MODE: update existing entry in place, preserve original ts
+  if (state.editingId) {
+    const idx = state.tx.findIndex(x => x.id === state.editingId);
+    if (idx !== -1) {
+      const existing = state.tx[idx];
+      state.tx[idx] = {
+        ...existing,
+        type: state.txType,
+        amount,
+        name: name || catIndex[catKey].name,
+        cat: catKey,
+        sub: subKey,
+        date: safeDate,
+        ts: existing.ts, // keep original ts per spec
+      };
+      save(K.tx, state.tx);
+      updateTxInSupabase(state.tx[idx]); // async, non-blocking
+      closeSheets();
+      renderAll();
+      toast(t('tEdited'), '✏️');
+      return;
+    }
+  }
+
+  // ADD MODE
+  const entry = {
+    id: uuid(),
+    type: state.txType,
+    amount,
+    name: name || catIndex[catKey].name,
+    cat: catKey,
+    sub: subKey,
+    date: safeDate,
+    ts,
+  };
+  state.tx.unshift(entry);
+  save(K.tx, state.tx);
+  saveTxToSupabase(entry); // async, non-blocking
+  closeSheets();
+  renderAll();
+  const s = todayStats();
+  if (state.txType === 'income' && s.income >= state.goal && state.goal > 0) {
+    toast(t('tGoalHit'), '🏆');
+  } else {
+    toast(state.txType === 'income' ? t('tIncomeSaved') : t('tExpenseSaved'), '✅');
+  }
+});
+
+// Drag-to-close handle (simple)
+let sheetDrag = null;
+$('#txSheetHandle').addEventListener('touchstart', e => {
+  sheetDrag = { startY: e.touches[0].clientY, el: $('#txSheet') };
+}, { passive: true });
+document.addEventListener('touchmove', e => {
+  if (!sheetDrag) return;
+  const dy = e.touches[0].clientY - sheetDrag.startY;
+  if (dy > 0) sheetDrag.el.style.transform = `translateY(${dy}px)`;
+}, { passive: true });
+document.addEventListener('touchend', () => {
+  if (!sheetDrag) return;
+  const t = sheetDrag.el.style.transform;
+  const m = t.match(/translateY\((\d+)px\)/);
+  const dy = m ? parseInt(m[1]) : 0;
+  sheetDrag.el.style.transform = '';
+  if (dy > 100) closeSheets();
+  sheetDrag = null;
+});
+
+// ==================== GOAL ====================
+$('#goalCard').addEventListener('click', openGoalSheet);
+$('#editGoal').addEventListener('click', openGoalSheet);
+
+function openGoalSheet() {
+  $('#goalAmount').value = state.goal;
+  renderGoalChips();
+  openSheet('goalSheet');
+}
+
+function renderGoalChips() {
+  const val = parseInt($('#goalAmount').value || '0', 10);
+  $$('#goalChips .chip').forEach(c => {
+    c.classList.toggle('selected', parseInt(c.dataset.goal, 10) === val);
+  });
+}
+
+$('#goalAmount').addEventListener('input', e => {
+  e.target.value = e.target.value.replace(/[^\d]/g, '');
+  renderGoalChips();
+});
+
+$$('#goalChips .chip').forEach(c => {
+  c.addEventListener('click', () => {
+    $('#goalAmount').value = c.dataset.goal;
+    renderGoalChips();
+  });
+});
+
+$('#goalSave').addEventListener('click', () => {
+  const g = parseInt($('#goalAmount').value || '0', 10);
+  if (g < 50) { toast(t('tGoalTooSmall'), '⚠️', true); return; }
+  state.goal = g;
+  save(K.goal, String(g));
+  updateGoalInSupabase(g); // async, non-blocking
+  closeSheets();
+  renderAll();
+  toast(t('tGoalChanged'), '🎯');
+});
+
+// ==================== SHARE ====================
+function buildShareText() {
+  const s = todayStats();
+  const now = new Date();
+  const dayName = DOW_FR[now.getDay()];
+  const date = now.getDate();
+  const month = MONTHS_DARIJA[now.getMonth()];
+  const salon = state.salon || 'Salon dyali';
+  const clients = s.list.filter(t => t.type === 'income').length;
+
+  // Top service today (by revenue, income only)
+  const svc = {};
+  s.list.filter(t => t.type === 'income').forEach(t => {
+    svc[t.cat] = (svc[t.cat] || 0) + t.amount;
+  });
+  const topEntry = Object.entries(svc).sort((a, b) => b[1] - a[1])[0];
+  const topLine = topEntry ? `⭐ ${t('shareTop')}: *${catIndex[topEntry[0]]?.name || '—'}* (${fmt(topEntry[1])} DH)\n` : '';
+
+  // Goal status line
+  let goalLine = '';
+  if (state.goal > 0) {
+    if (s.income >= state.goal) goalLine = `🎯 ${t('shareGoalReached')} (${fmt(state.goal)} DH) ✅\n`;
+    else if (s.income > 0) {
+      const pct = Math.round((s.income / state.goal) * 100);
+      goalLine = `🎯 ${t('shareGoal')}: *${pct}%* (${fmt(state.goal)} DH)\n`;
+    }
+  }
+
+  const clientWord = clients > 1 ? t('shareClients') : t('shareClient');
+  const clientLine = clients > 0 ? `👥 ${clients} ${clientWord}\n` : '';
+
+  return `💰 *Bilan ${salon} — ${dayName} ${date} ${month}*
+
+✅ ${t('income')}: *${fmt(s.income)} DH*
+🔴 ${t('expense')}: *${fmt(s.expense)} DH*
+━━━━━━━━━━━━
+🏆 ${t('heroLabel')}: *${fmt(s.profit)} DH*
+${clientLine}${topLine}${goalLine}
+_Tracked with Hsabi — حسابي_`;
+}
+
+function openShareSheet() {
+  $('#sharePreview').textContent = buildShareText();
+  openSheet('shareSheet');
+}
+
+$('#shareTopBtn').addEventListener('click', openShareSheet);
+$('#bilanShare').addEventListener('click', openShareSheet);
+$('#settingShare').addEventListener('click', openShareSheet);
+
+$('#shareCopy').addEventListener('click', async () => {
+  const text = buildShareText();
+  try {
+    await navigator.clipboard.writeText(text);
+    toast(t('tCopied'), '📋');
+  } catch {
+    // Fallback
+    const ta = document.createElement('textarea');
+    ta.value = text; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy'); ta.remove();
+    toast(t('tCopied'), '📋');
+  }
+});
+
+$('#shareWa').addEventListener('click', () => {
+  const text = encodeURIComponent(buildShareText());
+  window.open(`https://wa.me/?text=${text}`, '_blank');
+});
+
+// ==================== SETTINGS ACTIONS ====================
+function openEditNameSheet() {
+  $('#editNameInput').value = state.salon || '';
+  openSheet('editNameSheet');
+  setTimeout(() => $('#editNameInput').focus(), 320);
+}
+
+$('#editName').addEventListener('click', openEditNameSheet);
+$('#editNameClose').addEventListener('click', closeSheets);
+
+$('#editNameSave').addEventListener('click', () => {
+  const n = $('#editNameInput').value.trim().slice(0, 40);
+  state.salon = n;
+  save(K.salon, state.salon);
+  updateSalonNameInSupabase(n); // async, non-blocking
+  closeSheets();
+  renderAll();
+  toast(t('tNameChanged'), '🏪');
+});
+
+// Enter-to-save on the name input
+$('#editNameInput').addEventListener('keydown', e => {
+  if (e.key === 'Enter') { e.preventDefault(); $('#editNameSave').click(); }
+});
+
+$('#resetData').addEventListener('click', () => {
+  if (!confirm(t('confirmReset1'))) return;
+  if (!confirm(t('confirmReset2'))) return;
+  state.tx = [];
+  save(K.tx, state.tx);
+  renderAll();
+  toast(t('tAllErased'), '🗑️');
+});
+
+// ==================== CUSTOM CATEGORIES ====================
+function renderCustomCats() {
+  const list = $('#customCatsList');
+  const count = state.customCats.length;
+  $('#customCatsCount').textContent = count;
+  list.innerHTML = state.customCats.map(c => `
+    <div class="custom-cat-row" data-k="${c.key}">
+      <div class="ic">${c.em}</div>
+      <div class="name">${escapeHtml(c.name)}</div>
+      <button class="del" type="button" aria-label="Delete" data-k="${c.key}">✕</button>
+    </div>
+  `).join('');
+  // Delete handlers
+  list.querySelectorAll('.del').forEach(b => {
+    b.addEventListener('click', () => {
+      if (!confirm(t('confirmDelCat'))) return;
+      state.customCats = state.customCats.filter(c => c.key !== b.dataset.k);
+      save(K.customCats, state.customCats);
+      rebuildCatIndex();
+      renderCustomCats();
+      toast(t('tCustomDeleted'), '🗑️');
+    });
+  });
+  // Add button state
+  const addBtn = $('#addCustomCat');
+  if (count >= CUSTOM_CATS_MAX) {
+    addBtn.style.opacity = '0.5';
+    addBtn.style.pointerEvents = 'none';
+    $('#addCustomCatLbl').textContent = t('customCatMaxed');
+  } else {
+    addBtn.style.opacity = '';
+    addBtn.style.pointerEvents = '';
+    $('#addCustomCatLbl').textContent = t('addCustomCat');
+  }
+}
+
+function renderEmojiGrid() {
+  const grid = $('#emojiGrid');
+  grid.innerHTML = EMOJI_POOL.map(e => `
+    <button class="emoji-btn ${state.tmpEmoji === e ? 'selected' : ''}" type="button" data-e="${e}">${e}</button>
+  `).join('');
+  grid.querySelectorAll('.emoji-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      state.tmpEmoji = b.dataset.e;
+      renderEmojiGrid();
+    });
+  });
+}
+
+function openCustomCatSheet() {
+  if (state.customCats.length >= CUSTOM_CATS_MAX) {
+    toast(t('customCatMaxed'), '⚠️', true);
+    return;
+  }
+  state.tmpEmoji = null;
+  state._customCatFromTx = false;
+  $('#customCatName').value = '';
+  renderEmojiGrid();
+  openSheet('customCatSheet');
+  setTimeout(() => $('#customCatName').focus(), 350);
+}
+
+// Opened from within the txSheet (➕ Nouvelle button in the cat grid).
+// Keeps the txSheet underneath so we can return to it after save/close.
+function openCustomCatSheetFromTx() {
+  if (state.customCats.length >= CUSTOM_CATS_MAX) {
+    toast(t('customCatMaxed'), '⚠️', true);
+    return;
+  }
+  state.tmpEmoji = null;
+  state._customCatFromTx = true;
+  $('#customCatName').value = '';
+  renderEmojiGrid();
+  // Open on top of the txSheet without closing it
+  $('#customCatSheet').classList.add('open');
+  setTimeout(() => $('#customCatName').focus(), 350);
+}
+
+// ==================== MANAGE DEFAULT CATS ====================
+function renderManageCats() {
+  const list = $('#manageCatsList');
+  if (!list) return;
+  const hidden = state.hiddenCats;
+  const groupIn = CATS.income.map(c => renderMcRow(c, hidden)).join('');
+  const groupEx = CATS.expense.map(c => renderMcRow(c, hidden)).join('');
+  list.innerHTML = `
+    <div class="mc-group">${t('income')}</div>
+    ${groupIn}
+    <div class="mc-group">${t('expense')}</div>
+    ${groupEx}
+  `;
+  list.querySelectorAll('.mc-toggle').forEach(el => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.k;
+      const idx = state.hiddenCats.indexOf(key);
+      if (el.classList.contains('on')) {
+        // currently visible -> hide
+        if (idx === -1) state.hiddenCats.push(key);
+        el.classList.remove('on');
+      } else {
+        // currently hidden -> show
+        if (idx !== -1) state.hiddenCats.splice(idx, 1);
+        el.classList.add('on');
+      }
+      save(K.hiddenCats, state.hiddenCats);
+      // Re-render cat grid in tx sheet if it's open
+      if ($('#txSheet').classList.contains('open')) renderCatGrid();
+    });
+  });
+}
+function renderMcRow(cat, hidden) {
+  const isVisible = !hidden.includes(cat.key);
+  return `
+    <div class="mc-row">
+      <div class="em">${cat.em || '💰'}</div>
+      <div class="name">${escapeHtml(cat.name)}</div>
+      <div class="mc-toggle ${isVisible ? 'on' : ''}" data-k="${cat.key}" role="switch" aria-checked="${isVisible}"></div>
+    </div>`;
+}
+$('#manageCatsBtn').addEventListener('click', () => {
+  renderManageCats();
+  openSheet('manageCatsSheet');
+});
+$('#manageCatsClose').addEventListener('click', closeSheets);
+
+$('#addCustomCat').addEventListener('click', openCustomCatSheet);
+$('#customCatClose').addEventListener('click', () => {
+  // If opened from tx, close only this sheet (keep tx sheet open)
+  if (state._customCatFromTx) {
+    $('#customCatSheet').classList.remove('open');
+    state._customCatFromTx = false;
+  } else {
+    closeSheets();
+  }
+});
+
+const CUSTOM_CAT_COLORS = ['#C4973A','#2D6A4F','#6B3FA0','#1A5C8A','#C0392B','#E67E22'];
+
+$('#customCatSave').addEventListener('click', () => {
+  const name = $('#customCatName').value.trim().slice(0, 18);
+  if (!name) {
+    toast(t('tCustomNeedsName'), '⚠️', true);
+    return;
+  }
+  if (state.customCats.length >= CUSTOM_CATS_MAX) {
+    toast(t('customCatMaxed'), '⚠️', true);
+    closeSheets();
+    return;
+  }
+  const key = 'c_' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+  state.customCats.push({ key, em: state.tmpEmoji, name });
+  save(K.customCats, state.customCats);
+  rebuildCatIndex();
+  const fromTx = !!state._customCatFromTx;
+  if (fromTx) {
+    // Close only the custom cat sheet, keep the tx sheet open, auto-select the new cat
+    $('#customCatSheet').classList.remove('open');
+    state._customCatFromTx = false;
+    state.txCat = key;
+    state.txSub = null;
+    renderCatGrid();
+    renderSubPicker();
+    renderCustomCats();
+  } else {
+    closeSheets();
+    renderCustomCats();
+  }
+  toast(t('tCustomAdded'), '✨');
+});
+
+// ==================== WELCOME ====================
+function initWelcome() {
+  if (localStorage.getItem(K.launched) === 'true') {
+    $('#welcome').classList.add('hidden');
+    return;
+  }
+  $('#welcome').classList.remove('hidden');
+  const input = $('#welcomeInput');
+  input.focus();
+  $('#welcomeStart').addEventListener('click', () => {
+    const n = input.value.trim().slice(0, 40);
+    const fallback = state.lang === 'fr' ? 'Mon salon' : 'Salon dyali';
+    state.salon = n || fallback;
+    save(K.salon, state.salon);
+    save(K.launched, 'true');
+    $('#welcome').classList.add('hidden');
+    renderAll();
+    setTimeout(() => toast(t('tWelcome', state.salon), '💰'), 400);
+  });
+  $('#welcomeSkip').addEventListener('click', e => {
+    e.preventDefault();
+    state.salon = '';
+    save(K.salon, '');
+    save(K.launched, 'true');
+    $('#welcome').classList.add('hidden');
+    renderAll();
+  });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter') $('#welcomeStart').click();
+  });
+}
+
+// ==================== LANGUAGE TOGGLE WIRING ====================
+document.querySelectorAll('#welcomeLang button, #settingsLang button').forEach(b => {
+  b.addEventListener('click', () => {
+    const wasDifferent = state.lang !== b.dataset.lang;
+    setLang(b.dataset.lang);
+    if (wasDifferent && localStorage.getItem(K.launched) === 'true') {
+      toast(t('tLangChanged'), '🌐');
+    }
+  });
+});
+
+// ==================== iOS KEYBOARD HANDLER ====================
+// When keyboard opens on iOS, visualViewport.height shrinks.
+// Push the open sheet up by the keyboard height so the submit button
+// and category grid remain visible.
+(function setupViewportKb() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const update = () => {
+    const kb = Math.max(0, window.innerHeight - vv.height - vv.offsetTop);
+    // Only apply when a sheet is open (saves repainting on casual scroll)
+    const anySheetOpen = document.querySelector('.sheet.open');
+    document.documentElement.style.setProperty('--kb', (anySheetOpen && kb > 40) ? kb + 'px' : '0px');
+    // Keep focused input visible inside the sheet
+    if (anySheetOpen && kb > 40 && document.activeElement) {
+      try { document.activeElement.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (_) {}
+    }
+  };
+  vv.addEventListener('resize', update);
+  vv.addEventListener('scroll', update);
+  // Also update on focus changes while a sheet is open
+  document.addEventListener('focusin', () => setTimeout(update, 60));
+  document.addEventListener('focusout', () => setTimeout(update, 60));
+})();
+
+// ==================== INIT ====================
+setLang(state.lang); // apply stored or default language
+
+// Listen for auth state changes — handles magic link redirect
+// Must be set up AFTER state is initialized
+sb.auth.onAuthStateChange(async (event, session) => {
+  if (event === 'SIGNED_IN' && session) {
+    document.getElementById('loginOverlay').classList.add('hidden');
+    await syncFromSupabase();
+    initWelcome();
+    renderAll();
+  }
+});
+
+// Kick off auth check — shows login overlay or syncs and shows app
+initAuth();
+
+// Refresh greeting each minute in case of hour change
+setInterval(renderHeader, 60 * 1000);
+</script>
+</body>
+</html>
