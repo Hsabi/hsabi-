@@ -547,6 +547,22 @@ input::placeholder { color: var(--text-muted); }
 .setting-row .chev { color: var(--text-muted); }
 .setting-row.danger .ic { background: var(--expense-tint); }
 .setting-row.danger .title { color: var(--expense); }
+
+/* Manage categories toggle rows */
+.mc-row { display: flex; align-items: center; gap: 14px; padding: 12px 4px; border-bottom: 1px solid var(--border-soft); }
+.mc-row:last-child { border-bottom: 0; }
+.mc-row .em { width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--gold-tint); font-size: 16px; flex-shrink: 0; }
+.mc-row .name { flex: 1; font-size: 14px; font-weight: 600; color: var(--text); }
+.mc-row .mc-group { font-size: 11px; color: var(--text-muted); font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin: 14px 0 4px; }
+.mc-toggle { position: relative; width: 42px; height: 24px; background: var(--bg3); border-radius: 999px; cursor: pointer; transition: background .2s var(--ease); flex-shrink: 0; }
+.mc-toggle::after {
+  content: ''; position: absolute; top: 2px; left: 2px;
+  width: 20px; height: 20px; border-radius: 50%;
+  background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.15);
+  transition: transform .2s var(--ease);
+}
+.mc-toggle.on { background: var(--gold); }
+.mc-toggle.on::after { transform: translateX(18px); }
 .app-footer {
   text-align: center; padding: 30px 20px 20px;
   color: var(--text-muted); font-size: 12px;
@@ -682,6 +698,48 @@ input::placeholder { color: var(--text-muted); }
 .cat-btn .em { font-size: 22px; }
 .cat-btn .name { font-size: 12px; font-weight: 600; color: var(--text-2); }
 .cat-btn.selected .name { color: var(--gold); font-weight: 700; }
+
+/* Sub-picker (subcategory pills below cat-grid) */
+.sub-picker-wrap { margin-top: 14px; }
+.sub-picker { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.sub-pill {
+  background: var(--bg2);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  padding: 7px 14px;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-2);
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform .12s var(--ease), background .15s var(--ease), border-color .15s var(--ease), color .15s var(--ease);
+}
+.sub-pill:active { transform: scale(0.96); }
+.sub-pill.selected {
+  background: var(--gold-tint);
+  border-color: var(--gold);
+  color: var(--gold-dark);
+}
+.price-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  text-align: center;
+  margin-top: 4px;
+}
+.save-price-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--text-2);
+  font-weight: 500;
+  cursor: pointer;
+  user-select: none;
+}
+.save-price-row input[type="checkbox"] {
+  width: 16px; height: 16px; accent-color: var(--gold); cursor: pointer;
+}
 
 .btn-primary {
   width: 100%; padding: 16px;
@@ -986,6 +1044,7 @@ input::placeholder { color: var(--text-muted); }
   animation: fadeIn .4s var(--ease);
 }
 .login-overlay.hidden { display: none; }
+.login-lang-wrap { display: flex; justify-content: center; width: 100%; margin-bottom: 22px; }
 @media (min-width: 600px) { .login-overlay { border-radius: 28px; } }
 .login-step { width: 100%; max-width: 340px; display: flex; flex-direction: column; align-items: center; }
 .login-step.hidden { display: none; }
@@ -1028,6 +1087,14 @@ input::placeholder { color: var(--text-muted); }
 <!-- LOGIN OVERLAY -->
 <div class="login-overlay hidden" id="loginOverlay">
 
+  <!-- Language toggle (top, above logo) -->
+  <div class="login-lang-wrap">
+    <div class="lang-toggle" id="loginLang">
+      <button data-lang="ar" type="button"><span class="flag">🇲🇦</span> Darija</button>
+      <button data-lang="fr" type="button"><span class="flag">🇫🇷</span> Français</button>
+    </div>
+  </div>
+
   <!-- STEP 1: Email input -->
   <div class="login-step" id="loginStep1">
     <div class="login-logo">💰</div>
@@ -1040,13 +1107,13 @@ input::placeholder { color: var(--text-muted); }
     </div>
     <div class="login-error" id="loginError1"></div>
     <button class="btn-primary" id="loginSendOtp" style="max-width:340px;width:100%">Ib3et lien 🔗</button>
-    <a class="login-back" id="loginSkipAuth" href="#">Khdm bla compte (offline)</a>
+    <a class="login-back" id="loginSkipAuth" href="#"></a>
   </div>
 
   <!-- STEP 2: Waiting for click -->
   <div class="login-step hidden" id="loginStep2">
     <div class="login-logo" style="animation:pulse 2s ease-in-out infinite">📧</div>
-    <div class="login-title" style="font-size:28px;margin-top:10px">Check email dyalk</div>
+    <div class="login-title" id="loginStep2Title" style="font-size:28px;margin-top:10px">Check email dyalk</div>
     <div class="login-sub" id="loginSub2" style="margin-top:14px">B9awlak lien f email — click 3lih w l-app kat-fta7 automatiquement.<br/><br/>Check spam ila ma-j9itich f inbox.</div>
     <div class="login-error" id="loginError2"></div>
     <button class="login-back" id="loginBackBtn" type="button" style="margin-top:24px">← Bdel email</button>
@@ -1346,6 +1413,17 @@ input::placeholder { color: var(--text-muted); }
   <div class="field-label" id="txCatLbl">Catégorie</div>
   <div class="cat-grid" id="catGrid"></div>
 
+  <!-- Sub-picker (only shown when current category has subs) -->
+  <div class="sub-picker-wrap" id="subPickerWrap" style="display:none">
+    <div class="field-label" id="subPickerLbl">Type de service</div>
+    <div class="sub-picker" id="subPicker"></div>
+    <div class="price-hint" id="priceHint" style="display:none"></div>
+    <label class="save-price-row" id="savePriceRow" style="display:none">
+      <input type="checkbox" id="savePriceCheck" />
+      <span id="savePriceLbl"></span>
+    </label>
+  </div>
+
   <div class="field-label" id="txNameLblWrap"><span id="txNameLbl">Smiya</span><span class="opt" id="txNameOpt">(optionnel)</span></div>
   <input class="text-input" id="txName" placeholder="ex: Coupe + balayage..." maxlength="60" />
 
@@ -1610,9 +1688,10 @@ document.getElementById('loginSendOtp').addEventListener('click', async () => {
   const email = document.getElementById('loginEmail').value.trim();
   const errEl = document.getElementById('loginError1');
   errEl.textContent = '';
-  if (!email || !email.includes('@')) { errEl.textContent = 'Email machi correct'; return; }
+  if (!email || !email.includes('@')) { errEl.textContent = state.lang === 'fr' ? 'Email invalide' : 'Email machi correct'; return; }
   const btn = document.getElementById('loginSendOtp');
-  btn.disabled = true; btn.textContent = 'Kan-sifto...';
+  const originalBtnLabel = t('loginSendOtp');
+  btn.disabled = true; btn.textContent = state.lang === 'fr' ? 'Envoi...' : 'Kan-sifto...';
   const { error } = await sb.auth.signInWithOtp({
     email,
     options: {
@@ -1620,10 +1699,12 @@ document.getElementById('loginSendOtp').addEventListener('click', async () => {
       emailRedirectTo: 'https://hsabi-app.netlify.app'
     }
   });
-  btn.disabled = false; btn.textContent = 'Ib3et lien 🔗';
+  btn.disabled = false; btn.textContent = originalBtnLabel;
   if (error) { errEl.textContent = error.message; return; }
-  // Show step 2 — waiting screen
-  document.getElementById('loginSub2').innerHTML = `B9awlak lien f <b>${email}</b> — click 3lih w l-app kat-fta7 automatiquement.<br/><br/>Check spam ila ma-j9itich f inbox.`;
+  // Show step 2 — waiting screen (re-render via i18n so email is embedded)
+  const sub2El = document.getElementById('loginSub2');
+  const base = t('loginSub2').replace(/\n/g, '<br/>');
+  sub2El.innerHTML = base.replace(/email/i, `<b>${email}</b>`);
   document.getElementById('loginStep1').classList.add('hidden');
   document.getElementById('loginStep2').classList.remove('hidden');
 });
@@ -1648,6 +1729,14 @@ document.getElementById('loginSkipAuth').addEventListener('click', e => {
   renderAll();
 });
 
+// ── Login language toggle ──
+document.querySelectorAll('#loginLang button').forEach(b => {
+  b.addEventListener('click', () => {
+    setLang(b.dataset.lang);
+    applyI18n();
+  });
+});
+
 // ==================== STATE ====================
 const K = {
   launched: 'hsabi_launched',
@@ -1657,6 +1746,7 @@ const K = {
   lang: 'hsabi_lang',
   customCats: 'hsabi_customCats',
   hiddenCats: 'hsabi_hiddenCats',
+  catPrices: 'hsabi_catPrices',
 };
 
 const state = {
@@ -1666,9 +1756,11 @@ const state = {
   lang: localStorage.getItem(K.lang) || 'ar',
   customCats: JSON.parse(localStorage.getItem(K.customCats) || '[]'),
   hiddenCats: JSON.parse(localStorage.getItem(K.hiddenCats) || '[]'),
+  catPrices: JSON.parse(localStorage.getItem(K.catPrices) || '{}'),
   activeTab: 'dar',
   txType: 'income',
   txCat: null,
+  txSub: null, // selected subcategory key, null if none
   editingId: null, // id of transaction being edited, or null for add mode
   tmpEmoji: null, // for custom cat picker
   filterDate: null, // ISO date string or null = all
@@ -1687,6 +1779,18 @@ const I18N = {
     welcomeCta: 'Nbda — نبدا 🚀',
     welcomeSkip: 'Salta hadchi',
     welcomeLangLabel: 'Khtar luga · Choisir la langue',
+    // Login overlay
+    loginSub1: 'Dkhol b email dyalk bach tsejjel w t-sync data dyalk f kolchi device.',
+    loginEmailLabel: 'Email',
+    loginSendOtp: 'Ib3et lien 🔗',
+    loginSkip: 'Sir bla compte (offline)',
+    loginStep2Title: 'Check email dyalk',
+    loginSub2: 'B9awlak lien f email — click 3lih w l-app kat-fta7 automatiquement.\n\nCheck spam ila ma-j9itich f inbox.',
+    loginBack: '← Bdel email',
+    // Subcategories
+    subPickerLabel: 'Type de service',
+    savePriceLabel: (name) => `Sajjel had l prix l ${name}`,
+    priceHint: 'Prix msajjl — bdl ila bgiti',
     // Greeting
     greetMorning: 'Sbah lkhir', greetAfternoon: 'Msa lkhir', greetEvening: 'Msa lkhir',
     greetLabel: 'Bilan dyal lyom',
@@ -1811,6 +1915,18 @@ const I18N = {
     welcomeCta: 'Commencer 🚀',
     welcomeSkip: 'Passer',
     welcomeLangLabel: 'Choisir la langue · Khtar luga',
+    // Login overlay
+    loginSub1: 'Connecte-toi avec ton email pour sauvegarder et synchroniser tes données sur tous tes appareils.',
+    loginEmailLabel: 'Email',
+    loginSendOtp: 'Envoyer le lien 🔗',
+    loginSkip: 'Continuer sans compte (hors ligne)',
+    loginStep2Title: 'Vérifie ton email',
+    loginSub2: 'On t\'a envoyé un lien — clique dessus et l\'app s\'ouvre automatiquement.\n\nVérifie tes spams si tu ne le trouves pas.',
+    loginBack: '← Changer d\'email',
+    // Subcategories
+    subPickerLabel: 'Type de prestation',
+    savePriceLabel: (name) => `Sauvegarder ce prix pour ${name}`,
+    priceHint: 'Prix enregistré — modifie si besoin',
     greetMorning: 'Bonjour', greetAfternoon: 'Bon après-midi', greetEvening: 'Bonsoir',
     greetLabel: 'Bilan du jour',
     heroLabel: 'Bénéfice du jour',
@@ -1923,8 +2039,8 @@ function setLang(lang) {
   localStorage.setItem(K.lang, lang);
   document.documentElement.lang = lang === 'fr' ? 'fr' : 'ar';
   applyI18n();
-  // refresh both lang toggles
-  document.querySelectorAll('#welcomeLang button, #settingsLang button').forEach(b => {
+  // refresh all lang toggles
+  document.querySelectorAll('#welcomeLang button, #settingsLang button, #loginLang button').forEach(b => {
     b.classList.toggle('active', b.dataset.lang === lang);
   });
   renderAll();
@@ -1942,6 +2058,16 @@ function applyI18n() {
   set('welcomeStart', t('welcomeCta'));
   set('welcomeSkip', t('welcomeSkip'));
   set('welcomeLangLabel', t('welcomeLangLabel'));
+
+  // Login overlay
+  set('loginSub1', t('loginSub1'));
+  set('loginEmailLabel', t('loginEmailLabel'));
+  set('loginSendOtp', t('loginSendOtp'));
+  set('loginSkipAuth', t('loginSkip'));
+  set('loginStep2Title', t('loginStep2Title'));
+  const lsub2 = document.getElementById('loginSub2');
+  if (lsub2) lsub2.innerHTML = t('loginSub2').replace(/\n/g, '<br/>');
+  set('loginBackBtn', t('loginBack'));
 
   // Header
   set('greetLabel', t('greetLabel'));
@@ -2005,6 +2131,7 @@ function applyI18n() {
   set('txNameOpt', t('txNameOpt'));
   set('txCatLbl', t('txCatLbl'));
   set('txDateLbl', t('txDateLbl'));
+  set('subPickerLbl', t('subPickerLabel'));
   const txSub = document.getElementById('txSubmit');
   if (txSub) txSub.textContent = state.editingId ? t('saveEdits') : t('save');
 
@@ -2044,6 +2171,46 @@ function applyI18n() {
 }
 
 // ==================== CATEGORIES ====================
+// Subcategories per income category. `name` is lang-aware: function(lang) → string.
+// Categories not listed (tip, other_in, all expenses) have no subs.
+const CAT_SUBS = {
+  coupe: [
+    { key: 'coupe_homme',  name: (l) => l === 'fr' ? 'Homme'  : 'Rajel' },
+    { key: 'coupe_femme',  name: (l) => l === 'fr' ? 'Femme'  : 'Mra' },
+    { key: 'coupe_enfant', name: (l) => l === 'fr' ? 'Enfant' : 'Drari' },
+  ],
+  couleur: [
+    { key: 'couleur_racines', name: () => 'Racines' },
+    { key: 'couleur_complet', name: () => 'Complet' },
+    { key: 'couleur_meches',  name: () => 'Mèches' },
+  ],
+  soin: [
+    { key: 'soin_lissage',  name: () => 'Lissage' },
+    { key: 'soin_keratine', name: () => 'Kératine' },
+    { key: 'soin_masque',   name: () => 'Masque' },
+  ],
+  nails: [
+    { key: 'nails_pose',         name: () => 'Pose complète' },
+    { key: 'nails_remplissage',  name: () => 'Remplissage' },
+    { key: 'nails_vernis',       name: () => 'Vernis' },
+  ],
+  makeup: [
+    { key: 'makeup_mariee',     name: (l) => l === 'fr' ? 'Mariée' : 'Aroussa' },
+    { key: 'makeup_soiree',     name: () => 'Soirée' },
+    { key: 'makeup_quotidien',  name: () => 'Quotidien' },
+  ],
+  barbe: [
+    { key: 'barbe_taille',   name: () => 'Taille' },
+    { key: 'barbe_rasage',   name: () => 'Rasage' },
+    { key: 'barbe_contour',  name: () => 'Contour' },
+  ],
+};
+function getSubs(catKey) {
+  const arr = CAT_SUBS[catKey];
+  if (!arr) return [];
+  return arr.map(s => ({ key: s.key, name: s.name(state.lang), price: state.catPrices[s.key] ?? null }));
+}
+
 const CATS = {
   income: [
     { key: 'coupe', em: '✂️', name: 'Coupe' },
@@ -2578,6 +2745,27 @@ $$('.tab-btn').forEach(b => b.addEventListener('click', () => switchTab(b.datase
 $('#gotoHistory').addEventListener('click', () => switchTab('lhsab'));
 $('#resetFilter').addEventListener('click', () => { state.filterDate = null; renderCal(); renderHistoryList(); });
 
+// ==================== STATS NAV ====================
+$('#statsPrev').addEventListener('click', () => {
+  if ($('#statsPrev').disabled) return;
+  let { year, month } = state.statsMonth;
+  month -= 1;
+  if (month < 0) { month = 11; year -= 1; }
+  state.statsMonth = { year, month };
+  renderStats();
+});
+$('#statsNext').addEventListener('click', () => {
+  if ($('#statsNext').disabled) return;
+  let { year, month } = state.statsMonth;
+  month += 1;
+  if (month > 11) { month = 0; year += 1; }
+  // Don't go past current month
+  const curY = new Date().getFullYear(), curM = new Date().getMonth();
+  if (year > curY || (year === curY && month > curM)) return;
+  state.statsMonth = { year, month };
+  renderStats();
+});
+
 // ==================== SHEETS ====================
 function openSheet(id) {
   $('#scrim').classList.add('open');
@@ -2589,6 +2777,7 @@ function closeSheets() {
   document.documentElement.style.setProperty('--kb', '0px');
   if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
   state.editingId = null; // revert to add mode on next open
+  state.txSub = null;
 }
 $('#scrim').addEventListener('click', closeSheets);
 
@@ -2597,6 +2786,7 @@ function openTxSheet(type) {
   state.editingId = null;       // always reset to add mode
   state.txType = type;
   state.txCat = null;
+  state.txSub = null;
   $('#txAmount').value = '';
   $('#txName').value = '';
   $('#txSubmit').textContent = t('save');
@@ -2611,6 +2801,7 @@ function openTxSheet(type) {
   dateInput.value = today;
   renderTypeToggle();
   renderCatGrid();
+  renderSubPicker();
   updateTxTitle();
   openSheet('txSheet');
   setTimeout(() => $('#txAmount').focus(), 300);
@@ -2626,6 +2817,7 @@ function openEditTxSheet(id) {
   state.editingId = id;
   state.txType = entry.type;
   state.txCat = entry.cat;
+  state.txSub = entry.sub || null;
   $('#txAmount').value = entry.amount;
   $('#txName').value = entry.name || '';
   $('#txName').placeholder = entry.type === 'income' ? t('txNamePhIn') : t('txNamePhEx');
@@ -2638,6 +2830,7 @@ function openEditTxSheet(id) {
   dateInput.value = entry.date;
   renderTypeToggle();
   renderCatGrid();
+  renderSubPicker();
   updateTxTitle();
   $('#txSubmit').textContent = t('saveEdits');
   openSheet('txSheet');
@@ -2666,12 +2859,68 @@ function renderCatGrid() {
     </button>`;
   $$('.cat-btn:not(.cat-add-new)', grid).forEach(b => {
     b.addEventListener('click', () => {
+      if (state.txCat !== b.dataset.k) state.txSub = null; // reset sub when category changes
       state.txCat = b.dataset.k;
       renderCatGrid();
+      renderSubPicker();
     });
   });
   const addNewBtn = $('#catAddNewBtn');
   if (addNewBtn) addNewBtn.addEventListener('click', () => openCustomCatSheetFromTx());
+}
+
+function renderSubPicker() {
+  const wrap = $('#subPickerWrap');
+  const picker = $('#subPicker');
+  const hint = $('#priceHint');
+  const saveRow = $('#savePriceRow');
+  const saveLbl = $('#savePriceLbl');
+  const saveCheck = $('#savePriceCheck');
+  $('#subPickerLbl').textContent = t('subPickerLabel');
+
+  const subs = state.txType === 'income' ? getSubs(state.txCat) : [];
+  if (!state.txCat || subs.length === 0) {
+    wrap.style.display = 'none';
+    hint.style.display = 'none';
+    saveRow.style.display = 'none';
+    return;
+  }
+  wrap.style.display = '';
+  picker.innerHTML = subs.map(s => `
+    <button class="sub-pill ${state.txSub === s.key ? 'selected' : ''}" data-sk="${s.key}" type="button">
+      ${escapeHtml(s.name)}${s.price != null ? ` · ${fmt(s.price)} DH` : ''}
+    </button>
+  `).join('');
+  picker.querySelectorAll('.sub-pill').forEach(b => {
+    b.addEventListener('click', () => {
+      const key = b.dataset.sk;
+      state.txSub = state.txSub === key ? null : key;
+      // Auto-fill amount if a saved price exists and user hasn't typed one
+      const selected = subs.find(s => s.key === state.txSub);
+      if (selected && selected.price != null) {
+        $('#txAmount').value = String(selected.price);
+      }
+      renderSubPicker();
+    });
+  });
+
+  // Price hint + save checkbox — only when a sub is selected
+  if (state.txSub) {
+    const selected = subs.find(s => s.key === state.txSub);
+    const hasSavedPrice = selected && selected.price != null;
+    if (hasSavedPrice) {
+      hint.textContent = t('priceHint');
+      hint.style.display = '';
+    } else {
+      hint.style.display = 'none';
+    }
+    saveRow.style.display = '';
+    saveLbl.textContent = t('savePriceLabel', selected ? selected.name : '');
+    saveCheck.checked = hasSavedPrice; // default checked if price already saved
+  } else {
+    hint.style.display = 'none';
+    saveRow.style.display = 'none';
+  }
 }
 
 function updateTxTitle() {
@@ -2684,9 +2933,11 @@ $$('.type-toggle button').forEach(b => {
   b.addEventListener('click', () => {
     state.txType = b.dataset.type;
     state.txCat = null;
+    state.txSub = null;
     $('#txName').placeholder = state.txType === 'income' ? t('txNamePhIn') : t('txNamePhEx');
     renderTypeToggle();
     renderCatGrid();
+    renderSubPicker();
     updateTxTitle();
   });
 });
@@ -2705,6 +2956,17 @@ $('#txSubmit').addEventListener('click', () => {
   // Category is optional — silently fall back to the "Autre" bucket for this type.
   const fallbackCatKey = state.txType === 'income' ? 'other_in' : 'other_ex';
   const catKey = state.txCat || fallbackCatKey;
+
+  // Persist subcategory default price if the user checked the box
+  const subKey = state.txSub || null;
+  if (subKey) {
+    const saveCheck = document.getElementById('savePriceCheck');
+    if (saveCheck && saveCheck.checked) {
+      state.catPrices[subKey] = amount;
+      save(K.catPrices, state.catPrices);
+    }
+    // If unchecked AND a price was previously saved: leave it as-is (do not delete).
+  }
 
   // Date picker: validate within [today-90, today]
   const chosenDate = ($('#txDate').value || todayIso());
@@ -2730,6 +2992,7 @@ $('#txSubmit').addEventListener('click', () => {
         amount,
         name: name || catIndex[catKey].name,
         cat: catKey,
+        sub: subKey,
         date: safeDate,
         ts: existing.ts, // keep original ts per spec
       };
@@ -2749,6 +3012,7 @@ $('#txSubmit').addEventListener('click', () => {
     amount,
     name: name || catIndex[catKey].name,
     cat: catKey,
+    sub: subKey,
     date: safeDate,
     ts,
   };
@@ -2983,14 +3247,86 @@ function openCustomCatSheet() {
     return;
   }
   state.tmpEmoji = null;
+  state._customCatFromTx = false;
   $('#customCatName').value = '';
   renderEmojiGrid();
   openSheet('customCatSheet');
   setTimeout(() => $('#customCatName').focus(), 350);
 }
 
+// Opened from within the txSheet (➕ Nouvelle button in the cat grid).
+// Keeps the txSheet underneath so we can return to it after save/close.
+function openCustomCatSheetFromTx() {
+  if (state.customCats.length >= CUSTOM_CATS_MAX) {
+    toast(t('customCatMaxed'), '⚠️', true);
+    return;
+  }
+  state.tmpEmoji = null;
+  state._customCatFromTx = true;
+  $('#customCatName').value = '';
+  renderEmojiGrid();
+  // Open on top of the txSheet without closing it
+  $('#customCatSheet').classList.add('open');
+  setTimeout(() => $('#customCatName').focus(), 350);
+}
+
+// ==================== MANAGE DEFAULT CATS ====================
+function renderManageCats() {
+  const list = $('#manageCatsList');
+  if (!list) return;
+  const hidden = state.hiddenCats;
+  const groupIn = CATS.income.map(c => renderMcRow(c, hidden)).join('');
+  const groupEx = CATS.expense.map(c => renderMcRow(c, hidden)).join('');
+  list.innerHTML = `
+    <div class="mc-group">${t('income')}</div>
+    ${groupIn}
+    <div class="mc-group">${t('expense')}</div>
+    ${groupEx}
+  `;
+  list.querySelectorAll('.mc-toggle').forEach(el => {
+    el.addEventListener('click', () => {
+      const key = el.dataset.k;
+      const idx = state.hiddenCats.indexOf(key);
+      if (el.classList.contains('on')) {
+        // currently visible -> hide
+        if (idx === -1) state.hiddenCats.push(key);
+        el.classList.remove('on');
+      } else {
+        // currently hidden -> show
+        if (idx !== -1) state.hiddenCats.splice(idx, 1);
+        el.classList.add('on');
+      }
+      save(K.hiddenCats, state.hiddenCats);
+      // Re-render cat grid in tx sheet if it's open
+      if ($('#txSheet').classList.contains('open')) renderCatGrid();
+    });
+  });
+}
+function renderMcRow(cat, hidden) {
+  const isVisible = !hidden.includes(cat.key);
+  return `
+    <div class="mc-row">
+      <div class="em">${cat.em || '💰'}</div>
+      <div class="name">${escapeHtml(cat.name)}</div>
+      <div class="mc-toggle ${isVisible ? 'on' : ''}" data-k="${cat.key}" role="switch" aria-checked="${isVisible}"></div>
+    </div>`;
+}
+$('#manageCatsBtn').addEventListener('click', () => {
+  renderManageCats();
+  openSheet('manageCatsSheet');
+});
+$('#manageCatsClose').addEventListener('click', closeSheets);
+
 $('#addCustomCat').addEventListener('click', openCustomCatSheet);
-$('#customCatClose').addEventListener('click', closeSheets);
+$('#customCatClose').addEventListener('click', () => {
+  // If opened from tx, close only this sheet (keep tx sheet open)
+  if (state._customCatFromTx) {
+    $('#customCatSheet').classList.remove('open');
+    state._customCatFromTx = false;
+  } else {
+    closeSheets();
+  }
+});
 
 const CUSTOM_CAT_COLORS = ['#C4973A','#2D6A4F','#6B3FA0','#1A5C8A','#C0392B','#E67E22'];
 
@@ -3009,8 +3345,20 @@ $('#customCatSave').addEventListener('click', () => {
   state.customCats.push({ key, em: state.tmpEmoji, name });
   save(K.customCats, state.customCats);
   rebuildCatIndex();
-  closeSheets();
-  renderCustomCats();
+  const fromTx = !!state._customCatFromTx;
+  if (fromTx) {
+    // Close only the custom cat sheet, keep the tx sheet open, auto-select the new cat
+    $('#customCatSheet').classList.remove('open');
+    state._customCatFromTx = false;
+    state.txCat = key;
+    state.txSub = null;
+    renderCatGrid();
+    renderSubPicker();
+    renderCustomCats();
+  } else {
+    closeSheets();
+    renderCustomCats();
+  }
   toast(t('tCustomAdded'), '✨');
 });
 
